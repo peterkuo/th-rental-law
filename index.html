@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en" data-region="TH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="TH Rental Law &amp; Utility — verify Thailand OCPB residential deposit &amp; advance rent caps, detect MEA/PEA electricity markups, and track move-out rights offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="TH Rental Law &amp; Utility">
+  <meta property="og:description" content="Thailand OCPB rental deposit cap, MEA/PEA electricity markup detector, and move-out checklist offline.">
+  <title>TH Rental Law &amp; Utility</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle" data-text="appTitle">TH Rental Law &amp; Utility</strong>
+          <span class="region-badge" data-region="TH" data-text="regionBadge">Thailand · TH</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroTitle">Lease &amp; Utility Verdict</span>
+        <span id="statusPill" class="status-pill" data-status="ok">OCPB Compliant</span>
+      </div>
+
+      <div class="hero-grid">
+        <div class="hero-cell">
+          <span class="muted" data-text="heroCapLabel">Upfront Deposit + Advance</span>
+          <output id="heroCapValue" class="hero-num" dir="ltr">3 mo</output>
+          <small id="heroCapSub" class="muted num"></small>
+        </div>
+        <div class="hero-cell">
+          <span class="muted" data-text="heroElecLabel">Monthly Electricity Markup</span>
+          <output id="heroElecValue" class="hero-num" dir="ltr">+฿0</output>
+          <small id="heroElecSub" class="muted num"></small>
+        </div>
+      </div>
+
+      <div id="refundBanner" class="hero-foot num"></div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="sec-head">
+        <h2 class="sec-title" data-text="sectionDeposit">1. OCPB Deposit &amp; Advance Cap</h2>
+        <span id="depositPill" class="mini-pill" data-status="ok"></span>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="unitsLabel">Landlord residential units</span>
+        <div class="units-grid" role="group">
+          <button type="button" class="seg-btn" data-units="1-2">
+            <strong data-text="units12">1–2 units</strong>
+            <small data-text="units12Sub">Private / Exempt</small>
+          </button>
+          <button type="button" class="seg-btn" data-units="3-4">
+            <strong data-text="units34">3–4 units</strong>
+            <small data-text="units34Sub">OCPB B.E. 2568+</small>
+          </button>
+          <button type="button" class="seg-btn" data-units="5+">
+            <strong data-text="units5p">5+ units</strong>
+            <small data-text="units5pSub">All OCPB rules</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="rent" class="label" data-text="rentLabel">Monthly rent (THB)</label>
+          <div class="stepper">
+            <button id="rentDown" type="button" aria-label="-1000">−1k</button>
+            <input id="rent" type="number" inputmode="numeric" min="1000" max="500000" step="500" value="12000">
+            <button id="rentUp" type="button" aria-label="+1000">+1k</button>
+          </div>
+        </div>
+
+        <div class="cap-pair">
+          <div class="field">
+            <label for="depositMo" class="label" data-text="depositLabel">Security deposit (months)</label>
+            <div class="stepper">
+              <button id="depDown" type="button" aria-label="-0.5">−</button>
+              <input id="depositMo" type="number" inputmode="decimal" min="0" max="12" step="0.5" value="2">
+              <button id="depUp" type="button" aria-label="+0.5">+</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="advanceMo" class="label" data-text="advanceLabel">Advance rent (months)</label>
+            <div class="stepper">
+              <button id="advDown" type="button" aria-label="-0.5">−</button>
+              <input id="advanceMo" type="number" inputmode="decimal" min="0" max="12" step="0.5" value="1">
+              <button id="advUp" type="button" aria-label="+0.5">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card utility-card">
+      <div class="sec-head">
+        <h2 class="sec-title" data-text="sectionUtility">2. MEA / PEA Electricity Markup Detector</h2>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="kwh" class="label" data-text="kwhLabel">Monthly usage (kWh / units)</label>
+          <div class="stepper">
+            <button id="kwhDown" type="button" aria-label="-50">−50</button>
+            <input id="kwh" type="number" inputmode="numeric" min="0" max="5000" step="10" value="250">
+            <button id="kwhUp" type="button" aria-label="+50">+50</button>
+          </div>
+          <input id="kwhRange" type="range" min="0" max="1000" step="10" value="250" aria-label="Monthly usage slider">
+        </div>
+
+        <div class="field">
+          <label for="landlordRate" class="label" data-text="rateLabel">Landlord rate (฿ / unit)</label>
+          <div class="stepper">
+            <button id="rateDown" type="button" aria-label="-0.5">−0.5</button>
+            <input id="landlordRate" type="number" inputmode="decimal" min="1" max="30" step="0.5" value="7">
+            <button id="rateUp" type="button" aria-label="+0.5">+0.5</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="compare-bars" aria-hidden="true">
+        <div class="bar-row">
+          <div class="bar-meta">
+            <span data-text="barOfficial">Official MEA/PEA (incl. Ft &amp; 7% VAT)</span>
+            <strong id="barOfficialAmt" class="num" dir="ltr">฿0</strong>
+          </div>
+          <div class="bar-track"><div id="barOfficialFill" class="bar-fill fill-official"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-meta">
+            <span data-text="barLandlord">Landlord Billed</span>
+            <strong id="barLandlordAmt" class="num" dir="ltr">฿0</strong>
+          </div>
+          <div class="bar-track"><div id="barLandlordFill" class="bar-fill fill-landlord"></div></div>
+        </div>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="bdOfficial">Official bill</span>
+          <strong id="bdOfficial" class="num accent-text" dir="ltr">฿0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdLandlord">Landlord bill</span>
+          <strong id="bdLandlord" class="num" dir="ltr">฿0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdEffective">Official avg / unit</span>
+          <strong id="bdEffective" class="num" dir="ltr">฿0.00</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdMarkup">Overcharge / mo</span>
+          <strong id="bdMarkup" class="num" dir="ltr">฿0</strong>
+        </div>
+      </div>
+
+      <p id="elecVerdict" class="verdict-note"></p>
+    </section>
+
+    <section class="card checklist-card">
+      <div class="sec-head">
+        <h2 class="sec-title" data-text="sectionChecklist">3. Move-Out &amp; Deposit Protection Checklist</h2>
+        <span id="chkProgress" class="mini-pill num" dir="ltr">0 / 6</span>
+      </div>
+
+      <div id="checklist" class="check-list"></div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Thai Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="ocpbBasisHeading">OCPB Contract Rule Basis</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-ocpb-regime="2568" data-text="ocpb2568"></button>
+        <button type="button" class="rule-btn" data-ocpb-regime="2562" data-text="ocpb2562"></button>
+      </div>
+      <p data-text="ocpbBasisNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="elecBasisHeading">MEA / PEA Meter &amp; ERC Ft Period</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-tariff="1.2" data-text="tariff12"></button>
+        <button type="button" class="rule-btn" data-tariff="1.1" data-text="tariff11"></button>
+      </div>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-ft="2026-p1" data-text="ft2026p1"></button>
+        <button type="button" class="rule-btn" data-ft="2026-p2" data-text="ft2026p2"></button>
+        <button type="button" class="rule-btn" data-ft="2025" data-text="ft2025"></button>
+      </div>
+      <p data-text="elecBasisNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Country &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="th-rental-law.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=th-rental-law&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>

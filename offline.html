@@ -1,0 +1,1826 @@
+<!doctype html>
+<html lang="en" data-region="TH">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="TH Rental Law &amp; Utility — verify Thailand OCPB residential deposit &amp; advance rent caps, detect MEA/PEA electricity markups, and track move-out rights offline.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="TH Rental Law &amp; Utility">
+  <meta property="og:description" content="Thailand OCPB rental deposit cap, MEA/PEA electricity markup detector, and move-out checklist offline.">
+  <title>TH Rental Law &amp; Utility</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #222926;
+  --muted: #5a6560;
+  --accent: #24574d;
+  --accent-soft: #e4efec;
+  --warn: #9a5b13;
+  --warn-soft: #fbf2e1;
+  --danger: #a63429;
+  --danger-soft: #faeae8;
+  --line: #e2dfd4;
+  --soft: #ebe8dc;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "Sarabun", "Noto Sans Thai", "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+/* Keep the backdrop full-bleed and the header below the upper blur. */
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7rem, 108px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 10px }
+
+.hero-head, .sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.sec-title {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.label {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.status-pill, .mini-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.status-pill[data-status="warn"], .mini-pill[data-status="warn"] { background: var(--warn-soft); color: var(--warn) }
+.status-pill[data-status="danger"], .mini-pill[data-status="danger"] { background: var(--danger-soft); color: var(--danger) }
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.hero-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: grid;
+  gap: 2px;
+}
+
+.hero-num {
+  font-size: clamp(1.35rem, 4.2vw, 1.85rem);
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.hero-foot {
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.82rem }
+.accent-text { color: var(--accent) }
+.danger-text { color: var(--danger) }
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.units-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.seg-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 8px 6px;
+  min-height: 52px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  text-align: center;
+}
+
+.seg-btn strong { font-size: 0.9rem }
+.seg-btn small { font-size: 0.71rem; color: var(--muted); line-height: 1.2 }
+
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.seg-btn[aria-pressed="true"] small { color: #e4efec }
+
+.num-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.cap-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 5px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 44px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: var(--soft);
+  padding: 8px 8px;
+}
+
+.stepper input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+  padding: 8px 4px;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.compare-bars {
+  display: grid;
+  gap: 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+
+.bar-row {
+  display: grid;
+  gap: 4px;
+}
+
+.bar-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 0.82rem;
+}
+
+.bar-track {
+  height: 10px;
+  border-radius: 999px;
+  background: var(--soft);
+  overflow: hidden;
+}
+
+.bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  width: 0%;
+  transition: width 0.2s ease;
+}
+.fill-official { background: var(--accent) }
+.fill-landlord { background: var(--danger) }
+.fill-landlord.fair { background: var(--muted) }
+
+.breakdown-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bd-cell {
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: grid;
+  gap: 2px;
+}
+
+.bd-cell span { font-size: 0.74rem; color: var(--muted) }
+.bd-cell strong { font-size: 0.92rem }
+
+.verdict-note {
+  margin: 0;
+  font-size: 0.84rem;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.verdict-note[data-status="warn"] { background: var(--warn-soft); color: var(--warn) }
+.verdict-note[data-status="danger"] { background: var(--danger-soft); color: var(--danger) }
+
+.check-list {
+  display: grid;
+  gap: 6px;
+}
+
+.chk-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 9px 12px;
+  text-align: start;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  font-size: 0.88rem;
+  line-height: 1.35;
+}
+
+.chk-btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+
+.chk-box {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  border-radius: 6px;
+  border: 2px solid var(--muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface);
+}
+
+.chk-btn[aria-pressed="true"] .chk-box {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.chk-box svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+}
+
+.chk-btn[aria-pressed="true"] .chk-box svg { opacity: 1 }
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 640px) {
+  .hero-grid { grid-template-columns: 1fr }
+  .num-grid { grid-template-columns: 1fr }
+  .cap-pair { grid-template-columns: 1fr }
+  .breakdown-grid { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+}
+
+@media (max-width: 430px) {
+  .units-grid { grid-template-columns: 1fr }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 30rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #262d294d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+#share {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  margin-top: 10px;
+  margin-bottom: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.rule-list {
+  display: grid;
+  gap: 6px;
+  margin-block: 8px;
+}
+
+.rule-btn {
+  text-align: start;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.rule-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle" data-text="appTitle">TH Rental Law &amp; Utility</strong>
+          <span class="region-badge" data-region="TH" data-text="regionBadge">Thailand · TH</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroTitle">Lease &amp; Utility Verdict</span>
+        <span id="statusPill" class="status-pill" data-status="ok">OCPB Compliant</span>
+      </div>
+
+      <div class="hero-grid">
+        <div class="hero-cell">
+          <span class="muted" data-text="heroCapLabel">Upfront Deposit + Advance</span>
+          <output id="heroCapValue" class="hero-num" dir="ltr">3 mo</output>
+          <small id="heroCapSub" class="muted num"></small>
+        </div>
+        <div class="hero-cell">
+          <span class="muted" data-text="heroElecLabel">Monthly Electricity Markup</span>
+          <output id="heroElecValue" class="hero-num" dir="ltr">+฿0</output>
+          <small id="heroElecSub" class="muted num"></small>
+        </div>
+      </div>
+
+      <div id="refundBanner" class="hero-foot num"></div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="sec-head">
+        <h2 class="sec-title" data-text="sectionDeposit">1. OCPB Deposit &amp; Advance Cap</h2>
+        <span id="depositPill" class="mini-pill" data-status="ok"></span>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="unitsLabel">Landlord residential units</span>
+        <div class="units-grid" role="group">
+          <button type="button" class="seg-btn" data-units="1-2">
+            <strong data-text="units12">1–2 units</strong>
+            <small data-text="units12Sub">Private / Exempt</small>
+          </button>
+          <button type="button" class="seg-btn" data-units="3-4">
+            <strong data-text="units34">3–4 units</strong>
+            <small data-text="units34Sub">OCPB B.E. 2568+</small>
+          </button>
+          <button type="button" class="seg-btn" data-units="5+">
+            <strong data-text="units5p">5+ units</strong>
+            <small data-text="units5pSub">All OCPB rules</small>
+          </button>
+        </div>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="rent" class="label" data-text="rentLabel">Monthly rent (THB)</label>
+          <div class="stepper">
+            <button id="rentDown" type="button" aria-label="-1000">−1k</button>
+            <input id="rent" type="number" inputmode="numeric" min="1000" max="500000" step="500" value="12000">
+            <button id="rentUp" type="button" aria-label="+1000">+1k</button>
+          </div>
+        </div>
+
+        <div class="cap-pair">
+          <div class="field">
+            <label for="depositMo" class="label" data-text="depositLabel">Security deposit (months)</label>
+            <div class="stepper">
+              <button id="depDown" type="button" aria-label="-0.5">−</button>
+              <input id="depositMo" type="number" inputmode="decimal" min="0" max="12" step="0.5" value="2">
+              <button id="depUp" type="button" aria-label="+0.5">+</button>
+            </div>
+          </div>
+          <div class="field">
+            <label for="advanceMo" class="label" data-text="advanceLabel">Advance rent (months)</label>
+            <div class="stepper">
+              <button id="advDown" type="button" aria-label="-0.5">−</button>
+              <input id="advanceMo" type="number" inputmode="decimal" min="0" max="12" step="0.5" value="1">
+              <button id="advUp" type="button" aria-label="+0.5">+</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card utility-card">
+      <div class="sec-head">
+        <h2 class="sec-title" data-text="sectionUtility">2. MEA / PEA Electricity Markup Detector</h2>
+      </div>
+
+      <div class="num-grid">
+        <div class="field">
+          <label for="kwh" class="label" data-text="kwhLabel">Monthly usage (kWh / units)</label>
+          <div class="stepper">
+            <button id="kwhDown" type="button" aria-label="-50">−50</button>
+            <input id="kwh" type="number" inputmode="numeric" min="0" max="5000" step="10" value="250">
+            <button id="kwhUp" type="button" aria-label="+50">+50</button>
+          </div>
+          <input id="kwhRange" type="range" min="0" max="1000" step="10" value="250" aria-label="Monthly usage slider">
+        </div>
+
+        <div class="field">
+          <label for="landlordRate" class="label" data-text="rateLabel">Landlord rate (฿ / unit)</label>
+          <div class="stepper">
+            <button id="rateDown" type="button" aria-label="-0.5">−0.5</button>
+            <input id="landlordRate" type="number" inputmode="decimal" min="1" max="30" step="0.5" value="7">
+            <button id="rateUp" type="button" aria-label="+0.5">+0.5</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="compare-bars" aria-hidden="true">
+        <div class="bar-row">
+          <div class="bar-meta">
+            <span data-text="barOfficial">Official MEA/PEA (incl. Ft &amp; 7% VAT)</span>
+            <strong id="barOfficialAmt" class="num" dir="ltr">฿0</strong>
+          </div>
+          <div class="bar-track"><div id="barOfficialFill" class="bar-fill fill-official"></div></div>
+        </div>
+        <div class="bar-row">
+          <div class="bar-meta">
+            <span data-text="barLandlord">Landlord Billed</span>
+            <strong id="barLandlordAmt" class="num" dir="ltr">฿0</strong>
+          </div>
+          <div class="bar-track"><div id="barLandlordFill" class="bar-fill fill-landlord"></div></div>
+        </div>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="bdOfficial">Official bill</span>
+          <strong id="bdOfficial" class="num accent-text" dir="ltr">฿0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdLandlord">Landlord bill</span>
+          <strong id="bdLandlord" class="num" dir="ltr">฿0</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdEffective">Official avg / unit</span>
+          <strong id="bdEffective" class="num" dir="ltr">฿0.00</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="bdMarkup">Overcharge / mo</span>
+          <strong id="bdMarkup" class="num" dir="ltr">฿0</strong>
+        </div>
+      </div>
+
+      <p id="elecVerdict" class="verdict-note"></p>
+    </section>
+
+    <section class="card checklist-card">
+      <div class="sec-head">
+        <h2 class="sec-title" data-text="sectionChecklist">3. Move-Out &amp; Deposit Protection Checklist</h2>
+        <span id="chkProgress" class="mini-pill num" dir="ltr">0 / 6</span>
+      </div>
+
+      <div id="checklist" class="check-list"></div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Thai Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="ocpbBasisHeading">OCPB Contract Rule Basis</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-ocpb-regime="2568" data-text="ocpb2568"></button>
+        <button type="button" class="rule-btn" data-ocpb-regime="2562" data-text="ocpb2562"></button>
+      </div>
+      <p data-text="ocpbBasisNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="elecBasisHeading">MEA / PEA Meter &amp; ERC Ft Period</h3>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-tariff="1.2" data-text="tariff12"></button>
+        <button type="button" class="rule-btn" data-tariff="1.1" data-text="tariff11"></button>
+      </div>
+      <div class="rule-list" role="group">
+        <button type="button" class="rule-btn" data-ft="2026-p1" data-text="ft2026p1"></button>
+        <button type="button" class="rule-btn" data-ft="2026-p2" data-text="ft2026p2"></button>
+        <button type="button" class="rule-btn" data-ft="2025" data-text="ft2025"></button>
+      </div>
+      <p data-text="elecBasisNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Country &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=th-rental-law&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "TH Rental Law & Utility",
+    "regionBadge": "Thailand · TH",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Thai Rules",
+    "close": "Close",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "share": "Share",
+    "shareCopied": "Link copied.",
+    "shareFailed": "Unable to share or copy the link.",
+    "clear": "Clear",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "heroTitle": "Lease & Utility Verdict",
+    "statusCompliant": "OCPB Compliant",
+    "statusIssue": "Violation Detected",
+    "statusMarkup": "Utility Markup",
+    "statusOverCap": "Deposit Over Cap",
+    "statusExempt": "1–2 Units (Exempt)",
+    "heroCapLabel": "Upfront Deposit + Advance",
+    "heroCapDetail": "Max {max} mo (฿{maxThb}) under OCPB",
+    "heroCapExempt": "OCPB caps apply to ≥{minUnits} units",
+    "heroCapOver": "+{excess} mo (+฿{excessThb}) over cap",
+    "heroCapOk": "Within {max}-mo legal cap",
+    "heroElecLabel": "Monthly Electricity Markup",
+    "heroElecOver": "+฿{diff}/mo (+฿{annual}/yr)",
+    "heroElecNone": "฿0 markup (fair rate)",
+    "heroElecSub": "Official avg ฿{rate}/kWh vs billed ฿{billed}/kWh",
+    "refundNote": "Deposit refund deadline: {clean} working days (clean) · {damage} days (itemized damage)",
+    "sectionDeposit": "1. OCPB Deposit & Advance Cap",
+    "unitsLabel": "Landlord residential units",
+    "units12": "1–2 units",
+    "units12Sub": "Private / Exempt",
+    "units34": "3–4 units",
+    "units34Sub": "OCPB B.E. 2568+",
+    "units5p": "5+ units",
+    "units5pSub": "All OCPB rules",
+    "rentLabel": "Monthly rent (THB)",
+    "depositLabel": "Security deposit (months)",
+    "advanceLabel": "Advance rent (months)",
+    "depositRulePillOk": "{total} mo · Legal (≤{max} mo)",
+    "depositRulePillOver": "{total} mo · Exceeds {max}-mo cap by {excess} mo",
+    "depositRulePillExempt": "{total} mo · Exempt (Civil Code applies)",
+    "sectionUtility": "2. MEA / PEA Electricity Markup Detector",
+    "kwhLabel": "Monthly usage (kWh / units)",
+    "rateLabel": "Landlord rate (฿ / unit)",
+    "barOfficial": "Official MEA/PEA (incl. Ft & 7% VAT)",
+    "barLandlord": "Landlord Billed",
+    "bdOfficial": "Official bill",
+    "bdLandlord": "Landlord bill",
+    "bdEffective": "Official avg / unit",
+    "bdMarkup": "Overcharge / mo",
+    "elecVerdictIllegal": "OCPB forbids marking up electricity above MEA/PEA cost (+{pct}% above official bill).",
+    "elecVerdictWarn": "Billed {pct}% above official MEA/PEA rate (1–2 unit landlords are exempt from OCPB, negotiate before signing).",
+    "elecVerdictFair": "Billed at or below official MEA/PEA residential tariff (no markup detected).",
+    "elecVerdictZero": "Enter monthly kWh usage to detect electricity markups.",
+    "sectionChecklist": "3. Move-Out & Deposit Protection Checklist",
+    "chkNotice30": "Serve ≥30-day written move-out notice (early exit allowed after 50% of fixed term)",
+    "chkWalkthroughMedia": "Record timestamped video & photos of every room, AC, and appliances",
+    "chkMeterPhoto": "Photograph electricity & water meters on handover day",
+    "chkHandoverReceipt": "Get signed key return & room condition receipt at checkout",
+    "chkItemizedDeduction": "Demand itemized receipts for any deductions (normal wear & tear is exempt)",
+    "chkRefundDeadline": "Track 7-working-day refund deadline (max 14 days if itemized damage)",
+    "copySummary": "Copy summary",
+    "summaryCopied": "Summary copied to clipboard.",
+    "reset": "Reset",
+    "resetDone": "Reset to defaults.",
+    "undo": "Undo",
+    "disclaimerShort": "Applicable to Thailand (TH) only. For local estimation only; not formal legal, tax, or financial advice. Constants: OCPB Notification B.E. 2568 (effective Sep 4, 2025) & B.E. 2562, MEA/PEA Type 1.1/1.2 residential tariff & ERC Ft (2025–2026). OCPB Hotline: 1166.",
+    "ocpbBasisHeading": "OCPB Contract Rule Basis",
+    "ocpb2568": "B.E. 2568 (Sep 2025+ · Current: ≥3 units, ≤3 mo combined)",
+    "ocpb2562": "B.E. 2562 (2019–2025 Baseline: ≥5 units, 1 mo dep + 1 mo adv)",
+    "ocpbBasisNote": "B.E. 2568 took effect Sep 4, 2025, lowering coverage from 5 units to 3 units with a 3-month combined cap (deposit + advance) and strict ban on utility markups.",
+    "elecBasisHeading": "MEA / PEA Meter & ERC Ft Period",
+    "tariff12": "Type 1.2 (>5A meter · Condo / House)",
+    "tariff11": "Type 1.1 (≤5A meter · ≤150 kWh)",
+    "ft2026p1": "Jan–Apr 2026 (Ft ฿0.0972)",
+    "ft2026p2": "Mid–Late 2026 (Ft ฿0.1623)",
+    "ft2025": "2025 Cycle (Ft ฿0.3672)",
+    "elecBasisNote": "Official MEA/PEA residential bills add progressive base energy tiers + monthly service fee (฿24.62 for 1.2 / ฿8.19 for 1.1) + Ft × kWh + 7% VAT.",
+    "regionHeading": "Applicable Country & Disclaimer",
+    "regionNotice": "This tool is designed specifically for residential leases in Thailand (ISO code: TH) under OCPB (สคบ.) consumer protection rules and MEA/PEA electricity tariffs. All calculations run 100% locally on your device. Estimates are for reference only and do not constitute formal legal advice. For disputes, contact OCPB Thailand Hotline 1166."
+  },
+  "th": {
+    "name": "ไทย",
+    "appTitle": "เช็กค่าเช่า-ค่าไฟ สคบ.",
+    "regionBadge": "ประเทศไทย · TH",
+    "pastTitle": "ประวัติเวอร์ชัน",
+    "pastCurrent": "เวอร์ชันปัจจุบัน",
+    "pastHint": "เปิดเวอร์ชันเก่าที่ไม่อัปเดตอัตโนมัติในแท็บใหม่โดยแยกการตั้งค่า หรือดาวน์โหลดไฟล์ HTML เวอร์ชันปัจจุบันจะไม่เปลี่ยนแปลง",
+    "openPast": "เปิด",
+    "savePast": "ดาวน์โหลด",
+    "pastAll": "แสดงทุกเวอร์ชัน",
+    "pastLoading": "กำลังโหลด…",
+    "pastEmpty": "ไม่มีเวอร์ชันเก่าให้ใช้",
+    "pastUnavailable": "ตรวจสอบการเชื่อมต่อแล้วเปิดประวัติเวอร์ชันอีกครั้ง",
+    "language": "ภาษา",
+    "auto": "อัตโนมัติ",
+    "help": "วิธีใช้และกฎหมายไทย",
+    "close": "ปิด",
+    "installApple": "ใน Safari แตะแชร์ → เพิ่มไปยังหน้าจอโฮม → เพิ่ม",
+    "installAndroid": "ใน Chrome ให้เปิดเมนู ⋮ เลือกติดตั้งหรือเพิ่มลงในหน้าจอหลัก แล้วทำตามคำแนะนำ",
+    "download": "ดาวน์โหลด HTML สำหรับใช้ออฟไลน์",
+    "browserUpdates": "เบราว์เซอร์จะตรวจสอบการอัปเดตทุกครั้งที่เปิด",
+    "updates": "หากต้องการอัปเดตแอปที่ติดตั้ง ให้เลือก “ตรวจสอบและติดตั้งการอัปเดต” เวอร์ชันใหม่จะมีผลเมื่อเปิดครั้งถัดไป",
+    "downloadHelp": "บันทึกเวอร์ชันปัจจุบันเป็นไฟล์ HTML ออฟไลน์ การดาวน์โหลดจะไม่อัปเดตแอปที่ติดตั้ง โปรดดาวน์โหลดไฟล์อีกครั้งหลังอัปเดต",
+    "fixedVersion": "ไฟล์ HTML จะไม่อัปเดตอัตโนมัติแม้จะเชื่อมต่ออินเทอร์เน็ต หากต้องการเวอร์ชันใหม่ ให้ดาวน์โหลดอีกครั้ง",
+    "author": "TaiOne ออกเสียงคล้ายกับคำว่าไต้หวัน ถ้าคุณชอบเครื่องมือเล็ก ๆ เหล่านี้ ก็หวังว่าคุณจะชอบไต้หวันมากขึ้นอีกนิดด้วย",
+    "feedback": "แจ้งปัญหา / ข้อเสนอแนะ / ขอแอปใหม่",
+    "moreApps": "แอปอื่น ๆ ของ TaiOne ↗",
+    "moreAppsAria": "แอปอื่น ๆ ของ TaiOne (เปิดในแท็บใหม่)",
+    "share": "แชร์",
+    "shareCopied": "คัดลอกลิงก์แล้ว",
+    "shareFailed": "ไม่สามารถแชร์หรือคัดลอกลิงก์ได้",
+    "clear": "ล้าง",
+    "checkUpdate": "ตรวจสอบและติดตั้งการอัปเดต",
+    "checking": "กำลังตรวจสอบ…",
+    "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
+    "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "heroTitle": "ผลตรวจสัญญาเช่าและค่าไฟ",
+    "statusCompliant": "เป็นไปตามเกณฑ์ สคบ.",
+    "statusIssue": "พบข้อเกินกฎหมาย",
+    "statusMarkup": "บวกค่าไฟเกินจริง",
+    "statusOverCap": "มัดจำเกินเพดาน",
+    "statusExempt": "1–2 หน่วย (ยกเว้น สคบ.)",
+    "heroCapLabel": "เงินประกัน + ค่าเช่าล่วงหน้า",
+    "heroCapDetail": "เพดาน สคบ. ไม่เกิน {max} เดือน (฿{maxThb})",
+    "heroCapExempt": "เกณฑ์ สคบ. ใช้กับผู้ให้เช่า ≥{minUnits} หน่วย",
+    "heroCapOver": "เกินเพดาน +{excess} เดือน (+฿{excessThb})",
+    "heroCapOk": "ไม่เกินเพดาน {max} เดือน",
+    "heroElecLabel": "ส่วนต่างค่าไฟที่ถูกบวกเพิ่ม",
+    "heroElecOver": "+฿{diff}/เดือน (+฿{annual}/ปี)",
+    "heroElecNone": "฿0 (คิดตามอัตราการไฟฟ้า)",
+    "heroElecSub": "ค่าไฟรัฐเฉลี่ย ฿{rate}/หน่วย เทียบกับที่เรียกเก็บ ฿{billed}/หน่วย",
+    "refundNote": "กำหนดคืนเงินประกัน: {clean} วันทำการ (ไม่เสียหาย) · {damage} วัน (มีรายการซ่อม)",
+    "sectionDeposit": "1. ตรวจเพดานเงินประกันและค่าเช่าล่วงหน้า (สคบ.)",
+    "unitsLabel": "จำนวนห้อง/บ้านที่ผู้ให้เช่าปล่อยเช่า",
+    "units12": "1–2 หน่วย",
+    "units12Sub": "รายย่อย / ยกเว้น",
+    "units34": "3–4 หน่วย",
+    "units34Sub": "เข้าเกณฑ์ พ.ศ. 2568+",
+    "units5p": "5+ หน่วย",
+    "units5pSub": "ธุรกิจควบคุมสัญญา",
+    "rentLabel": "ค่าเช่ารายเดือน (บาท)",
+    "depositLabel": "เงินประกันความเสียหาย (เดือน)",
+    "advanceLabel": "ค่าเช่าล่วงหน้า (เดือน)",
+    "depositRulePillOk": "รวม {total} เดือน · ถูกกฎหมาย (≤{max} เดือน)",
+    "depositRulePillOver": "รวม {total} เดือน · เกินเพดาน {max} เดือนอยู่ {excess} เดือน",
+    "depositRulePillExempt": "รวม {total} เดือน · ไม่อยู่ในเกณฑ์ สคบ. (ใช้ ป.พ.พ.)",
+    "sectionUtility": "2. ตรวจบวกค่าไฟเกินอัตราการไฟฟ้า (กฟน. / กฟภ.)",
+    "kwhLabel": "ปริมาณการใช้ไฟต่อเดือน (หน่วย / kWh)",
+    "rateLabel": "อัตราที่ผู้ให้เช่าเก็บ (บาท / หน่วย)",
+    "barOfficial": "ค่าไฟรัฐจริง (รวม Ft + VAT 7%)",
+    "barLandlord": "ยอดที่ผู้ให้เช่าเรียกเก็บ",
+    "bdOfficial": "ค่าไฟตามบิลรัฐ",
+    "bdLandlord": "ยอดที่ผู้ให้เช่าเก็บ",
+    "bdEffective": "เฉลี่ยรัฐจริง / หน่วย",
+    "bdMarkup": "ส่วนต่างเกิน / เดือน",
+    "elecVerdictIllegal": "สคบ. ห้ามผู้ให้เช่าเก็บค่าไฟเกินอัตราที่ กฟน./กฟภ. เรียกเก็บจริง (สูงกว่า +{pct}%)",
+    "elecVerdictWarn": "เก็บสูงกว่าบิลรัฐจริง {pct}% (รายย่อย 1–2 หน่วยไม่อยู่ในเกณฑ์ สคบ. ควรเจรจาก่อนเซ็น)",
+    "elecVerdictFair": "ไม่พบการบวกค่าไฟเกินอัตราบ้านอยู่อาศัยของ กฟน./กฟภ.",
+    "elecVerdictZero": "กรอกจำนวนหน่วยไฟต่อเดือนเพื่อตรวจสอบส่วนต่างค่าไฟ",
+    "sectionChecklist": "3. เช็กลิสต์วันย้ายออกและทวงคืนเงินประกัน",
+    "chkNotice30": "แจ้งย้ายออกเป็นลายลักษณ์อักษรล่วงหน้า ≥30 วัน (ยกเลิกก่อนครบได้เมื่อเช่าเกิน 50%)",
+    "chkWalkthroughMedia": "ถ่ายวิดีโอและรูปภาพระบุวันที่ทุกมุมห้อง แอร์ และเครื่องใช้ไฟฟ้า",
+    "chkMeterPhoto": "ถ่ายรูปเลขมิเตอร์ไฟและมิเตอร์น้ำ ณ วันส่งมอบห้อง",
+    "chkHandoverReceipt": "ขอใบตรวจรับห้องและส่งมอบกุญแจที่มีลายเซ็นทั้งสองฝ่าย",
+    "chkItemizedDeduction": "ขอใบเสร็จค่าซ่อมแจกแจงเป็นรายรายการ (ห้ามหักค่าเสื่อมตามการใช้งานปกติ)",
+    "chkRefundDeadline": "ติดตามกำหนดคืนเงินประกันภายใน 7 วันทำการ (หรือ 14 วันกรณีมีค่าซ่อม)",
+    "copySummary": "คัดลอกสรุปผล",
+    "summaryCopied": "คัดลอกสรุปผลไปยังคลิปบอร์ดแล้ว",
+    "reset": "รีเซ็ต",
+    "resetDone": "รีเซ็ตค่าเริ่มต้นแล้ว",
+    "undo": "เลิกทำ",
+    "disclaimerShort": "ใช้เฉพาะประเทศไทย (TH) สำหรับประเมินเบื้องต้นบนเครื่องเท่านั้น ไม่ใช่คำปรึกษาทางกฎหมาย ภาษี หรือการเงินอย่างเป็นทางการ อ้างอิงประกาศ สคบ. พ.ศ. 2568 (มีผล 4 ก.ย. 2568) และ พ.ศ. 2562, อัตรา กฟน./กฟภ. ประเภท 1.1/1.2 และค่า Ft กกพ. (2568–2569) สายด่วน สคบ. 1166",
+    "ocpbBasisHeading": "เกณฑ์ประกาศ สคบ. ที่ใช้คำนวณ",
+    "ocpb2568": "พ.ศ. 2568 (4 ก.ย. 2568+ · ปัจจุบัน: ≥3 หน่วย, รวม ≤3 เดือน)",
+    "ocpb2562": "พ.ศ. 2562 (เดิม 2562–2568: ≥5 หน่วย, ประกัน 1 + ล่วงหน้า 1)",
+    "ocpbBasisNote": "ประกาศ สคบ. พ.ศ. 2568 มีผล 4 ก.ย. 2568 ขยายความคุ้มครองจาก 5 หน่วยลงมาเป็น ≥3 หน่วย เพดานเงินประกัน+ล่วงหน้ารวมไม่เกิน 3 เดือน และห้ามเก็บค่าน้ำ-ค่าไฟเกินอัตราจริง",
+    "elecBasisHeading": "ประเภทมิเตอร์ กฟน./กฟภ. และรอบค่า Ft",
+    "tariff12": "ประเภท 1.2 (มิเตอร์ >5A · คอนโด / บ้าน)",
+    "tariff11": "ประเภท 1.1 (มิเตอร์ ≤5A · ≤150 หน่วย)",
+    "ft2026p1": "ม.ค.–เม.ย. 2569 (Ft 0.0972 บาท)",
+    "ft2026p2": "กลาง–ปลายปี 2569 (Ft 0.1623 บาท)",
+    "ft2025": "รอบปี 2568 (Ft 0.3672 บาท)",
+    "elecBasisNote": "ค่าไฟรัฐคิดแบบอัตราก้าวหน้าตามขั้นบันได + ค่าบริการรายเดือน (24.62 บาท สำหรับ 1.2 / 8.19 บาท สำหรับ 1.1) + (Ft × จำนวนหน่วย) + VAT 7%",
+    "regionHeading": "ประเทศที่ใช้บังคับและคำสงวนสิทธิ์",
+    "regionNotice": "เครื่องมือนี้ออกแบบเฉพาะสัญญาเช่าที่อยู่อาศัยในประเทศไทย (TH) ตามประกาศคณะกรรมการว่าด้วยสัญญา สคบ. และอัตราค่าไฟฟ้า กฟน./กฟภ. ข้อมูลทั้งหมดคำนวณบนอุปกรณ์ของคุณ 100% ไม่อัปโหลดข้อมูลออกนอกเครื่อง ใช้เพื่ออ้างอิงเบื้องต้นเท่านั้น หากมีข้อพิพาทติดต่อสายด่วน สคบ. 1166"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = tag.toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+(function (root) {
+  const OCPB_REGIMES = {
+    '2568': {
+      id: '2568',
+      effective: '2025-09-04',
+      minUnits: 3,
+      maxCombinedMonths: 3,
+      maxDepositMonths: null,
+      maxAdvanceMonths: null,
+      refundDaysClean: 7,
+      refundDaysDamage: 14,
+      earlyExitNoticeDays: 30,
+      invoiceNoticeDays: 3
+    },
+    '2562': {
+      id: '2562',
+      effective: '2019-10-30',
+      minUnits: 5,
+      maxCombinedMonths: 2,
+      maxDepositMonths: 1,
+      maxAdvanceMonths: 1,
+      refundDaysClean: 7,
+      refundDaysDamage: 14,
+      earlyExitNoticeDays: 30,
+      invoiceNoticeDays: 3
+    }
+  };
+
+  const ERC_FT_CYCLES = {
+    '2026-p1': { id: '2026-p1', ft: 0.0972, avgRef: 3.88 },
+    '2026-p2': { id: '2026-p2', ft: 0.1623, avgRef: 3.86 },
+    '2025': { id: '2025', ft: 0.3672, avgRef: 3.98 }
+  };
+
+  const TARIFF_TYPES = {
+    '1.2': {
+      id: '1.2',
+      serviceFee: 24.62,
+      tiers: [
+        [150, 3.2484],
+        [250, 4.2218],
+        [Infinity, 4.4217]
+      ]
+    },
+    '1.1': {
+      id: '1.1',
+      serviceFee: 8.19,
+      tiers: [
+        [15, 2.3488],
+        [10, 2.9882],
+        [10, 3.2405],
+        [65, 3.6237],
+        [50, 3.7171],
+        [250, 4.2218],
+        [Infinity, 4.4217]
+      ]
+    }
+  };
+
+  const VAT_RATE = 0.07;
+
+  const CHECKLIST_ITEMS = [
+    'notice30',
+    'walkthroughMedia',
+    'meterPhoto',
+    'handoverReceipt',
+    'itemizedDeduction',
+    'refundDeadline'
+  ];
+
+  function clampNum(value, min, max, fallback) {
+    const n = Number(value);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.min(max, Math.max(min, n));
+  }
+
+  function round2(n) {
+    return Math.round((n + Number.EPSILON) * 100) / 100;
+  }
+
+  function isOperatorCovered(landlordUnits, ocpbRegime) {
+    const regime = OCPB_REGIMES[ocpbRegime] || OCPB_REGIMES['2568'];
+    if (landlordUnits === '5+') return true;
+    if (landlordUnits === '3-4') return regime.minUnits <= 3;
+    return false;
+  }
+
+  function evaluateDeposit(input = {}) {
+    const regime = OCPB_REGIMES[input.ocpbRegime] || OCPB_REGIMES['2568'];
+    const landlordUnits = ['1-2', '3-4', '5+'].includes(input.landlordUnits) ? input.landlordUnits : '5+';
+    const monthlyRent = clampNum(input.monthlyRent, 0, 1000000, 12000);
+    const depositMonths = clampNum(input.depositMonths, 0, 12, 2);
+    const advanceMonths = clampNum(input.advanceMonths, 0, 12, 1);
+
+    const covered = isOperatorCovered(landlordUnits, regime.id);
+    const totalMonths = round2(depositMonths + advanceMonths);
+    const totalUpfrontThb = round2(totalMonths * monthlyRent);
+
+    let excessMonths = 0;
+    if (covered) {
+      if (regime.id === '2562') {
+        const overDep = Math.max(0, depositMonths - regime.maxDepositMonths);
+        const overAdv = Math.max(0, advanceMonths - regime.maxAdvanceMonths);
+        excessMonths = round2(Math.max(totalMonths - regime.maxCombinedMonths, overDep + overAdv));
+      } else {
+        excessMonths = round2(Math.max(0, totalMonths - regime.maxCombinedMonths));
+      }
+    }
+
+    const excessThb = round2(excessMonths * monthlyRent);
+    const maxAllowedMonths = covered ? regime.maxCombinedMonths : null;
+    const maxAllowedThb = covered ? round2(regime.maxCombinedMonths * monthlyRent) : null;
+    const status = !covered ? 'exempt' : (excessMonths > 0 ? 'over_cap' : 'compliant');
+
+    return {
+      regime: regime.id,
+      landlordUnits,
+      covered,
+      monthlyRent,
+      depositMonths,
+      advanceMonths,
+      totalMonths,
+      totalUpfrontThb,
+      maxAllowedMonths,
+      maxAllowedThb,
+      excessMonths,
+      excessThb,
+      status,
+      refundDaysClean: regime.refundDaysClean,
+      refundDaysDamage: regime.refundDaysDamage,
+      earlyExitNoticeDays: regime.earlyExitNoticeDays,
+      invoiceNoticeDays: regime.invoiceNoticeDays
+    };
+  }
+
+  function calcOfficialElectricity(kwhInput, tariffTypeInput = '1.2', ftCycleInput = '2026-p1') {
+    const kwh = clampNum(kwhInput, 0, 100000, 0);
+    const tariff = TARIFF_TYPES[tariffTypeInput] || TARIFF_TYPES['1.2'];
+    const cycle = ERC_FT_CYCLES[ftCycleInput] || ERC_FT_CYCLES['2026-p1'];
+
+    let remaining = kwh;
+    let baseEnergy = 0;
+    for (const [span, rate] of tariff.tiers) {
+      if (remaining <= 0) break;
+      const units = Math.min(remaining, span);
+      baseEnergy += units * rate;
+      remaining -= units;
+    }
+
+    const serviceFee = tariff.serviceFee;
+    const ftCharge = kwh * cycle.ft;
+    const subtotal = baseEnergy + serviceFee + ftCharge;
+    const vat = subtotal * VAT_RATE;
+    const total = subtotal + vat;
+    const effectiveRate = kwh > 0 ? total / kwh : 0;
+
+    return {
+      kwh,
+      tariffType: tariff.id,
+      ftCycle: cycle.id,
+      ftRate: cycle.ft,
+      baseEnergy: round2(baseEnergy),
+      serviceFee: round2(serviceFee),
+      ftCharge: round2(ftCharge),
+      subtotal: round2(subtotal),
+      vat: round2(vat),
+      total: round2(total),
+      effectiveRate: round2(effectiveRate)
+    };
+  }
+
+  function evaluateElectricity(input = {}) {
+    const kwh = clampNum(input.kwh, 0, 100000, 250);
+    const landlordRate = clampNum(input.landlordRate, 0, 100, 7);
+    const tariffType = TARIFF_TYPES[input.tariffType] ? input.tariffType : '1.2';
+    const ftCycle = ERC_FT_CYCLES[input.ftCycle] ? input.ftCycle : '2026-p1';
+    const landlordUnits = ['1-2', '3-4', '5+'].includes(input.landlordUnits) ? input.landlordUnits : '5+';
+    const ocpbRegime = OCPB_REGIMES[input.ocpbRegime] ? input.ocpbRegime : '2568';
+    const covered = isOperatorCovered(landlordUnits, ocpbRegime);
+
+    const official = calcOfficialElectricity(kwh, tariffType, ftCycle);
+    const landlordTotal = round2(kwh * landlordRate);
+    const markupThb = round2(landlordTotal - official.total);
+    const overchargeThb = round2(Math.max(0, markupThb));
+    const annualOverchargeThb = round2(overchargeThb * 12);
+    const markupPct = official.total > 0 ? round2((markupThb / official.total) * 100) : 0;
+    const unitDiff = kwh > 0 ? round2(landlordRate - official.effectiveRate) : 0;
+
+    let status = 'fair';
+    if (kwh <= 0) status = 'no_usage';
+    else if (markupThb > 1) status = covered ? 'illegal_markup' : 'markup_warning';
+
+    return {
+      kwh,
+      landlordRate,
+      covered,
+      official,
+      landlordTotal,
+      markupThb,
+      overchargeThb,
+      annualOverchargeThb,
+      markupPct,
+      unitDiff,
+      status
+    };
+  }
+
+  const api = {
+    OCPB_REGIMES,
+    ERC_FT_CYCLES,
+    TARIFF_TYPES,
+    VAT_RATE,
+    CHECKLIST_ITEMS,
+    isOperatorCovered,
+    evaluateDeposit,
+    calcOfficialElectricity,
+    evaluateElectricity
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.THRentalCalc = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const langKey = 'th-rental-law.language';
+const stateKey = 'th-rental-law.state';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+let toastTimer = 0;
+let undoHandler = null;
+
+const calc = globalThis.THRentalCalc;
+
+const DEFAULT_STATE = {
+  landlordUnits: '5+',
+  ocpbRegime: '2568',
+  monthlyRent: 12000,
+  depositMonths: 2,
+  advanceMonths: 1,
+  kwh: 250,
+  landlordRate: 7,
+  tariffType: '1.2',
+  ftCycle: '2026-p1',
+  checked: {}
+};
+
+function sanitizeState(raw) {
+  const s = raw && typeof raw === 'object' ? raw : {};
+  const checked = {};
+  if (s.checked && typeof s.checked === 'object') {
+    for (const id of calc.CHECKLIST_ITEMS) {
+      if (s.checked[id] === true) checked[id] = true;
+    }
+  }
+  return {
+    landlordUnits: ['1-2', '3-4', '5+'].includes(s.landlordUnits) ? s.landlordUnits : DEFAULT_STATE.landlordUnits,
+    ocpbRegime: calc.OCPB_REGIMES[s.ocpbRegime] ? s.ocpbRegime : DEFAULT_STATE.ocpbRegime,
+    monthlyRent: Number.isFinite(Number(s.monthlyRent)) ? Math.min(500000, Math.max(1000, Number(s.monthlyRent))) : DEFAULT_STATE.monthlyRent,
+    depositMonths: Number.isFinite(Number(s.depositMonths)) ? Math.min(12, Math.max(0, Number(s.depositMonths))) : DEFAULT_STATE.depositMonths,
+    advanceMonths: Number.isFinite(Number(s.advanceMonths)) ? Math.min(12, Math.max(0, Number(s.advanceMonths))) : DEFAULT_STATE.advanceMonths,
+    kwh: Number.isFinite(Number(s.kwh)) ? Math.min(5000, Math.max(0, Number(s.kwh))) : DEFAULT_STATE.kwh,
+    landlordRate: Number.isFinite(Number(s.landlordRate)) ? Math.min(30, Math.max(1, Number(s.landlordRate))) : DEFAULT_STATE.landlordRate,
+    tariffType: calc.TARIFF_TYPES[s.tariffType] ? s.tariffType : DEFAULT_STATE.tariffType,
+    ftCycle: calc.ERC_FT_CYCLES[s.ftCycle] ? s.ftCycle : DEFAULT_STATE.ftCycle,
+    checked
+  };
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(stateKey);
+    if (!raw) return sanitizeState(DEFAULT_STATE);
+    return sanitizeState(JSON.parse(raw));
+  } catch {
+    return sanitizeState(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(stateKey, JSON.stringify(state));
+  } catch {}
+}
+
+let state = loadState();
+let lastSummary = '';
+
+function showToast(message, durationMs = 1800, onUndo = null) {
+  if (!toast || !toastText) return;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  undoHandler = typeof onUndo === 'function' ? onUndo : null;
+  if (undoBtn) undoBtn.hidden = !undoHandler;
+  toast.classList.toggle('has-action', Boolean(undoHandler));
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    undoHandler = null;
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+if (undoBtn) {
+  undoBtn.onclick = () => {
+    if (!undoHandler) return;
+    const fn = undoHandler;
+    undoHandler = null;
+    clearTimeout(toastTimer);
+    toast.classList.remove('show', 'has-action');
+    undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+    fn();
+  };
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(langKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function fmt(n, digits = 0) {
+  return Number(n).toLocaleString('en-US', {
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits
+  });
+}
+
+function fill(tpl, vars) {
+  return String(tpl).replace(/\{(\w+)\}/g, (_, k) => (k in vars ? vars[k] : ''));
+}
+
+function buildChecklistDOM() {
+  const host = el('checklist');
+  if (!host) return;
+  const labels = {
+    notice30: 'chkNotice30',
+    walkthroughMedia: 'chkWalkthroughMedia',
+    meterPhoto: 'chkMeterPhoto',
+    handoverReceipt: 'chkHandoverReceipt',
+    itemizedDeduction: 'chkItemizedDeduction',
+    refundDeadline: 'chkRefundDeadline'
+  };
+  host.replaceChildren();
+  for (const id of calc.CHECKLIST_ITEMS) {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'chk-btn';
+    btn.dataset.checkId = id;
+    btn.setAttribute('aria-pressed', state.checked[id] ? 'true' : 'false');
+
+    const box = document.createElement('span');
+    box.className = 'chk-box';
+    box.setAttribute('aria-hidden', 'true');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('viewBox', '0 0 16 16');
+    const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+    poly.setAttribute('points', '3.2 8.4 6.6 11.6 12.8 4.4');
+    svg.append(poly);
+    box.append(svg);
+
+    const text = document.createElement('span');
+    text.dataset.text = labels[id];
+    btn.append(box, text);
+
+    btn.onclick = () => {
+      state.checked[id] = !state.checked[id];
+      saveState();
+      render();
+    };
+    host.append(btn);
+  }
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+  const dep = calc.evaluateDeposit(state);
+  const elec = calc.evaluateElectricity(state);
+  const regime = calc.OCPB_REGIMES[state.ocpbRegime];
+
+  // Pressed buttons
+  for (const btn of document.querySelectorAll('[data-units]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.units === state.landlordUnits));
+  }
+  for (const btn of document.querySelectorAll('[data-ocpb-regime]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.ocpbRegime === state.ocpbRegime));
+  }
+  for (const btn of document.querySelectorAll('[data-tariff]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.tariff === state.tariffType));
+  }
+  for (const btn of document.querySelectorAll('[data-ft]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.ft === state.ftCycle));
+  }
+
+  // Sync numeric controls without fighting focused typing
+  if (document.activeElement !== el('rent')) el('rent').value = String(state.monthlyRent);
+  if (document.activeElement !== el('depositMo')) el('depositMo').value = String(state.depositMonths);
+  if (document.activeElement !== el('advanceMo')) el('advanceMo').value = String(state.advanceMonths);
+  if (document.activeElement !== el('kwh')) el('kwh').value = String(state.kwh);
+  el('kwhRange').value = String(Math.min(1000, state.kwh));
+  if (document.activeElement !== el('landlordRate')) el('landlordRate').value = String(state.landlordRate);
+
+  // Hero status
+  const capOver = dep.status === 'over_cap';
+  const hasIllegalMarkup = elec.status === 'illegal_markup';
+  const hasWarnMarkup = elec.status === 'markup_warning';
+
+  let overallStatus = 'ok';
+  let statusLabel = t.statusCompliant;
+  if (!dep.covered && !hasWarnMarkup) {
+    overallStatus = 'warn';
+    statusLabel = t.statusExempt;
+  } else if (capOver && hasIllegalMarkup) {
+    overallStatus = 'danger';
+    statusLabel = t.statusIssue;
+  } else if (capOver) {
+    overallStatus = 'danger';
+    statusLabel = t.statusOverCap;
+  } else if (hasIllegalMarkup || hasWarnMarkup) {
+    overallStatus = hasIllegalMarkup ? 'danger' : 'warn';
+    statusLabel = t.statusMarkup;
+  }
+
+  const pill = el('statusPill');
+  pill.dataset.status = overallStatus;
+  pill.textContent = statusLabel;
+
+  el('heroCapValue').textContent = `${fmt(dep.totalMonths, dep.totalMonths % 1 ? 1 : 0)} mo · ฿${fmt(dep.totalUpfrontThb)}`;
+  if (!dep.covered) {
+    el('heroCapSub').textContent = fill(t.heroCapExempt, { minUnits: regime.minUnits });
+  } else if (capOver) {
+    el('heroCapSub').textContent = fill(t.heroCapOver, {
+      excess: fmt(dep.excessMonths, dep.excessMonths % 1 ? 1 : 0),
+      excessThb: fmt(dep.excessThb)
+    });
+  } else {
+    el('heroCapSub').textContent = fill(t.heroCapOk, { max: dep.maxAllowedMonths });
+  }
+
+  if (elec.overchargeThb > 0) {
+    el('heroElecValue').textContent = fill(t.heroElecOver, {
+      diff: fmt(elec.overchargeThb),
+      annual: fmt(elec.annualOverchargeThb)
+    });
+  } else {
+    el('heroElecValue').textContent = t.heroElecNone;
+  }
+  el('heroElecSub').textContent = fill(t.heroElecSub, {
+    rate: fmt(elec.official.effectiveRate, 2),
+    billed: fmt(state.landlordRate, 2)
+  });
+
+  el('refundBanner').textContent = fill(t.refundNote, {
+    clean: dep.refundDaysClean,
+    damage: dep.refundDaysDamage
+  });
+
+  // Deposit section pill
+  const depPill = el('depositPill');
+  if (!dep.covered) {
+    depPill.dataset.status = 'warn';
+    depPill.textContent = fill(t.depositRulePillExempt, { total: fmt(dep.totalMonths, dep.totalMonths % 1 ? 1 : 0) });
+  } else if (capOver) {
+    depPill.dataset.status = 'danger';
+    depPill.textContent = fill(t.depositRulePillOver, {
+      total: fmt(dep.totalMonths, dep.totalMonths % 1 ? 1 : 0),
+      max: dep.maxAllowedMonths,
+      excess: fmt(dep.excessMonths, dep.excessMonths % 1 ? 1 : 0)
+    });
+  } else {
+    depPill.dataset.status = 'ok';
+    depPill.textContent = fill(t.depositRulePillOk, {
+      total: fmt(dep.totalMonths, dep.totalMonths % 1 ? 1 : 0),
+      max: dep.maxAllowedMonths
+    });
+  }
+
+  // Electricity bars & breakdown
+  const maxBill = Math.max(1, elec.official.total, elec.landlordTotal);
+  el('barOfficialAmt').textContent = `฿${fmt(elec.official.total, 2)}`;
+  el('barLandlordAmt').textContent = `฿${fmt(elec.landlordTotal, 2)}`;
+  el('barOfficialFill').style.width = `${Math.round((elec.official.total / maxBill) * 100)}%`;
+  const llFill = el('barLandlordFill');
+  llFill.style.width = `${Math.round((elec.landlordTotal / maxBill) * 100)}%`;
+  llFill.classList.toggle('fair', elec.overchargeThb <= 0);
+
+  el('bdOfficial').textContent = `฿${fmt(elec.official.total, 2)}`;
+  el('bdLandlord').textContent = `฿${fmt(elec.landlordTotal, 2)}`;
+  el('bdEffective').textContent = `฿${fmt(elec.official.effectiveRate, 2)}`;
+  const mkNode = el('bdMarkup');
+  mkNode.textContent = elec.markupThb > 0 ? `+฿${fmt(elec.markupThb, 2)}` : `฿${fmt(elec.markupThb, 2)}`;
+  mkNode.classList.toggle('danger-text', elec.overchargeThb > 0);
+
+  const verdict = el('elecVerdict');
+  if (elec.status === 'no_usage') {
+    verdict.dataset.status = 'ok';
+    verdict.textContent = t.elecVerdictZero;
+  } else if (elec.status === 'illegal_markup') {
+    verdict.dataset.status = 'danger';
+    verdict.textContent = fill(t.elecVerdictIllegal, { pct: fmt(elec.markupPct, 1) });
+  } else if (elec.status === 'markup_warning') {
+    verdict.dataset.status = 'warn';
+    verdict.textContent = fill(t.elecVerdictWarn, { pct: fmt(elec.markupPct, 1) });
+  } else {
+    verdict.dataset.status = 'ok';
+    verdict.textContent = t.elecVerdictFair;
+  }
+
+  // Checklist progress
+  let done = 0;
+  for (const btn of document.querySelectorAll('.chk-btn')) {
+    const isChecked = Boolean(state.checked[btn.dataset.checkId]);
+    if (isChecked) done++;
+    btn.setAttribute('aria-pressed', String(isChecked));
+  }
+  el('chkProgress').textContent = `${done} / ${calc.CHECKLIST_ITEMS.length}`;
+
+  lastSummary = [
+    `${t.appTitle} (${t.regionBadge})`,
+    `${t.heroCapLabel}: ${fmt(dep.totalMonths, dep.totalMonths % 1 ? 1 : 0)} mo (฿${fmt(dep.totalUpfrontThb)}) — ${depPill.textContent}`,
+    `${t.heroElecLabel}: ${fmt(state.kwh)} kWh · ${t.bdOfficial} ฿${fmt(elec.official.total, 2)} (฿${fmt(elec.official.effectiveRate, 2)}/u) vs ${t.bdLandlord} ฿${fmt(elec.landlordTotal, 2)} (฿${fmt(state.landlordRate, 2)}/u) → ${elec.overchargeThb > 0 ? `+฿${fmt(elec.overchargeThb, 2)}/mo (+฿${fmt(elec.annualOverchargeThb)}/yr)` : '฿0'}`,
+    `${t.sectionChecklist}: ${done}/${calc.CHECKLIST_ITEMS.length}`
+  ].join('\n');
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) el(id).setAttribute('aria-label', t[id]);
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (key in t) node.textContent = t[key];
+  }
+  const moreApps = el('moreApps');
+  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'th-rental-law', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem(langKey, choice);
+    else localStorage.removeItem(langKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+const shareBtn = el('share');
+if (shareBtn) {
+  shareBtn.onclick = async () => {
+    const t = messages[currentLang()];
+    const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
+    const title = document.title;
+    const summary = url ? `${title} — ${url}` : title;
+    if (typeof navigator.share === 'function') {
+      try {
+        await navigator.share(url ? { title, text: title, url } : { title, text: title });
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
+      }
+    }
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(summary);
+        showToast(t.shareCopied);
+        return;
+      } catch {}
+    }
+    try {
+      const area = document.createElement('textarea');
+      area.value = summary;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.select();
+      const ok = document.execCommand('copy');
+      area.remove();
+      showToast(ok ? t.shareCopied : t.shareFailed);
+    } catch {
+      showToast(t.shareFailed);
+    }
+  };
+}
+
+// Event bindings
+for (const btn of document.querySelectorAll('[data-units]')) {
+  btn.onclick = () => {
+    state.landlordUnits = btn.dataset.units;
+    saveState();
+    render();
+  };
+}
+for (const btn of document.querySelectorAll('[data-ocpb-regime]')) {
+  btn.onclick = () => {
+    state.ocpbRegime = btn.dataset.ocpbRegime;
+    saveState();
+    render();
+  };
+}
+for (const btn of document.querySelectorAll('[data-tariff]')) {
+  btn.onclick = () => {
+    state.tariffType = btn.dataset.tariff;
+    saveState();
+    render();
+  };
+}
+for (const btn of document.querySelectorAll('[data-ft]')) {
+  btn.onclick = () => {
+    state.ftCycle = btn.dataset.ft;
+    saveState();
+    render();
+  };
+}
+
+function wireStepper(inputId, downId, upId, key, delta, min, max) {
+  const input = el(inputId);
+  const apply = val => {
+    const num = Number(val);
+    if (!Number.isFinite(num)) return;
+    state[key] = Math.round(Math.min(max, Math.max(min, num)) * 100) / 100;
+    saveState();
+    render();
+  };
+  el(downId).onclick = () => apply(state[key] - delta);
+  el(upId).onclick = () => apply(state[key] + delta);
+  input.oninput = () => apply(input.value);
+  input.onchange = () => {
+    apply(input.value || state[key]);
+    input.value = String(state[key]);
+  };
+}
+
+wireStepper('rent', 'rentDown', 'rentUp', 'monthlyRent', 1000, 1000, 500000);
+wireStepper('depositMo', 'depDown', 'depUp', 'depositMonths', 0.5, 0, 12);
+wireStepper('advanceMo', 'advDown', 'advUp', 'advanceMonths', 0.5, 0, 12);
+wireStepper('kwh', 'kwhDown', 'kwhUp', 'kwh', 50, 0, 5000);
+wireStepper('landlordRate', 'rateDown', 'rateUp', 'landlordRate', 0.5, 1, 30);
+
+el('kwhRange').oninput = e => {
+  state.kwh = Number(e.target.value);
+  saveState();
+  render();
+};
+
+el('copySummary').onclick = async () => {
+  const t = messages[currentLang()];
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(lastSummary);
+      showToast(t.summaryCopied);
+      return;
+    } catch {}
+  }
+  try {
+    const area = document.createElement('textarea');
+    area.value = lastSummary;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.append(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    showToast(ok ? t.summaryCopied : t.shareFailed);
+  } catch {
+    showToast(t.shareFailed);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  const prev = sanitizeState(state);
+  state = sanitizeState(DEFAULT_STATE);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, 4000, () => {
+    state = prev;
+    saveState();
+    render();
+  });
+};
+
+buildChecklistDOM();
+translate();
+</script>
+</body>
+</html>
