@@ -45,3 +45,5 @@
 - 目前為 `Beta` 試作版，UI 支援 `[th, en]` 雙語；轉正移除 `Beta` 標記前，須補齊全 18 語系 UI 並通過 5 角色黑盒假人驗貨（`PERSONA-QA.md`）。
 - 實機尚未在 iOS Safari / Android Chrome 上實測（僅完成本機無頭 Chromium/Edge 5 關煙霧測試）。
 - 下一步：由「GH 發布員」單線建立 GitHub Repo、推送 `main`、啟用 Pages 與同步 `webApps` 公開目錄。
+
+- 2026-12-27 (v001): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
