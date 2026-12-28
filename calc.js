@@ -1,5 +1,28 @@
 'use strict';
 
+// Annual review is a maintenance checkpoint, not a statutory sunset.
+const LAW_META = Object.freeze({
+  region: 'TH',
+  taxYear: 2026,
+  effectiveFrom: '2025-09-04',
+  reviewDue: '2026-12-31',
+  authority: "OCPB · 2568",
+  officialUrl: 'https://www.ocpb.go.th/news_view_plan.php?nid=17711'
+});
+
+// Anchor the native step grid at the entered value, including off-grid amounts.
+function sliderBounds(value) {
+  const step = 10;
+  const min = Number((value % step).toFixed(8));
+  const max = Math.min(5000, Math.max(1000, Math.ceil(value / 1000) * 1000));
+  return { min, max };
+}
+
+function needsLawReview(now = new Date()) {
+  // Both jurisdictions use UTC+7, including at the year boundary.
+  return new Date(now.getTime() + 7 * 3600000).toISOString().slice(0, 10) > LAW_META.reviewDue;
+}
+
 (function (root) {
   const OCPB_REGIMES = {
     '2568': {
@@ -208,6 +231,7 @@
   }
 
   const api = {
+    LAW_META, needsLawReview, sliderBounds,
     OCPB_REGIMES,
     ERC_FT_CYCLES,
     TARIFF_TYPES,

@@ -193,7 +193,11 @@ function render() {
   if (document.activeElement !== el('depositMo')) el('depositMo').value = String(state.depositMonths);
   if (document.activeElement !== el('advanceMo')) el('advanceMo').value = String(state.advanceMonths);
   if (document.activeElement !== el('kwh')) el('kwh').value = String(state.kwh);
-  el('kwhRange').value = String(Math.min(1000, state.kwh));
+  const slider = el('kwhRange');
+  const bounds = sliderBounds(state.kwh);
+  slider.min = String(bounds.min);
+  slider.max = String(Math.max(Number(slider.max), bounds.max));
+  slider.value = String(state.kwh);
   if (document.activeElement !== el('landlordRate')) el('landlordRate').value = String(state.landlordRate);
 
   // Hero status
@@ -221,12 +225,12 @@ function render() {
   pill.dataset.status = overallStatus;
   pill.textContent = statusLabel;
 
-  el('heroCapValue').textContent = `${fmt(dep.totalMonths, dep.totalMonths % 1 ? 1 : 0)} mo · ฿${fmt(dep.totalUpfrontThb)}`;
+  el('heroCapValue').textContent = `${fmt(dep.totalMonths, dep.totalMonths % 1 ? 2 : 0)} ${currentLang() === 'th' ? 'เดือน' : 'mo'} · ฿${fmt(dep.totalUpfrontThb)}`;
   if (!dep.covered) {
     el('heroCapSub').textContent = fill(t.heroCapExempt, { minUnits: regime.minUnits });
   } else if (capOver) {
     el('heroCapSub').textContent = fill(t.heroCapOver, {
-      excess: fmt(dep.excessMonths, dep.excessMonths % 1 ? 1 : 0),
+      excess: fmt(dep.excessMonths, dep.excessMonths % 1 ? 2 : 0),
       excessThb: fmt(dep.excessThb)
     });
   } else {
@@ -246,6 +250,12 @@ function render() {
     billed: fmt(state.landlordRate, 2)
   });
 
+  el('refundBanner').hidden = !dep.covered;
+  const thai = currentLang() === 'th';
+  const notice = thai ? 'ตรวจเงื่อนไขการบอกเลิกในสัญญา' : 'Check the notice period in your lease';
+  const refund = thai ? 'ตรวจวันคืนเงินประกันตามสัญญา' : 'Check your agreed deposit return date';
+  document.querySelector('[data-text="chkNotice30"]').textContent = dep.covered ? t.chkNotice30 : notice;
+  document.querySelector('[data-text="chkRefundDeadline"]').textContent = dep.covered ? t.chkRefundDeadline : refund;
   el('refundBanner').textContent = fill(t.refundNote, {
     clean: dep.refundDaysClean,
     damage: dep.refundDaysDamage
@@ -255,18 +265,18 @@ function render() {
   const depPill = el('depositPill');
   if (!dep.covered) {
     depPill.dataset.status = 'warn';
-    depPill.textContent = fill(t.depositRulePillExempt, { total: fmt(dep.totalMonths, dep.totalMonths % 1 ? 1 : 0) });
+    depPill.textContent = fill(t.depositRulePillExempt, { total: fmt(dep.totalMonths, dep.totalMonths % 1 ? 2 : 0) });
   } else if (capOver) {
     depPill.dataset.status = 'danger';
     depPill.textContent = fill(t.depositRulePillOver, {
-      total: fmt(dep.totalMonths, dep.totalMonths % 1 ? 1 : 0),
+      total: fmt(dep.totalMonths, dep.totalMonths % 1 ? 2 : 0),
       max: dep.maxAllowedMonths,
-      excess: fmt(dep.excessMonths, dep.excessMonths % 1 ? 1 : 0)
+      excess: fmt(dep.excessMonths, dep.excessMonths % 1 ? 2 : 0)
     });
   } else {
     depPill.dataset.status = 'ok';
     depPill.textContent = fill(t.depositRulePillOk, {
-      total: fmt(dep.totalMonths, dep.totalMonths % 1 ? 1 : 0),
+      total: fmt(dep.totalMonths, dep.totalMonths % 1 ? 2 : 0),
       max: dep.maxAllowedMonths
     });
   }
@@ -313,13 +323,28 @@ function render() {
 
   lastSummary = [
     `${t.appTitle} (${t.regionBadge})`,
-    `${t.heroCapLabel}: ${fmt(dep.totalMonths, dep.totalMonths % 1 ? 1 : 0)} mo (฿${fmt(dep.totalUpfrontThb)}) — ${depPill.textContent}`,
+    `${t.heroCapLabel}: ${fmt(dep.totalMonths, dep.totalMonths % 1 ? 2 : 0)} ${currentLang() === 'th' ? 'เดือน' : 'mo'} (฿${fmt(dep.totalUpfrontThb)}) — ${depPill.textContent}`,
     `${t.heroElecLabel}: ${fmt(state.kwh)} kWh · ${t.bdOfficial} ฿${fmt(elec.official.total, 2)} (฿${fmt(elec.official.effectiveRate, 2)}/u) vs ${t.bdLandlord} ฿${fmt(elec.landlordTotal, 2)} (฿${fmt(state.landlordRate, 2)}/u) → ${elec.overchargeThb > 0 ? `+฿${fmt(elec.overchargeThb, 2)}/mo (+฿${fmt(elec.annualOverchargeThb)}/yr)` : '฿0'}`,
     `${t.sectionChecklist}: ${done}/${calc.CHECKLIST_ITEMS.length}`
   ].join('\n');
 }
 
+function updateLawNotice() {
+  const banner = el('lawWarning');
+  banner.hidden = !needsLawReview();
+  banner.textContent = currentLang() === 'en'
+    ? 'Review due. Check the latest official guidance before using these estimates.'
+    : 'ถึงเวลาทบทวนข้อมูล โปรดตรวจสอบประกาศล่าสุดของทางการก่อนใช้ผลคำนวณ';
+  for (const node of document.querySelectorAll('.law-source')) {
+    node.textContent = LAW_META.taxYear + ' · ' + LAW_META.authority;
+    node.title = LAW_META.officialUrl;
+  }
+}
+document.addEventListener('visibilitychange', updateLawNotice);
+window.addEventListener('pageshow', updateLawNotice);
+
 function translate() {
+  updateLawNotice();
   const code = currentLang();
   const t = messages[code];
   document.documentElement.lang = code;

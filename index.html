@@ -39,10 +39,10 @@
         </span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
         <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
+    <p id="lawWarning" role="status" hidden></p>
 
     <section class="card hero-card" aria-live="polite">
       <div class="hero-head">
@@ -95,7 +95,7 @@
           <label for="rent" class="label" data-text="rentLabel">Monthly rent (THB)</label>
           <div class="stepper">
             <button id="rentDown" type="button" aria-label="-1000">−1k</button>
-            <input id="rent" type="number" inputmode="numeric" min="1000" max="500000" step="500" value="12000">
+            <input size="1" id="rent" type="number" inputmode="numeric" min="1000" max="500000" step="500" value="12000">
             <button id="rentUp" type="button" aria-label="+1000">+1k</button>
           </div>
         </div>
@@ -105,7 +105,7 @@
             <label for="depositMo" class="label" data-text="depositLabel">Security deposit (months)</label>
             <div class="stepper">
               <button id="depDown" type="button" aria-label="-0.5">−</button>
-              <input id="depositMo" type="number" inputmode="decimal" min="0" max="12" step="0.5" value="2">
+              <input size="1" id="depositMo" type="number" inputmode="decimal" min="0" max="12" step="0.01" value="2">
               <button id="depUp" type="button" aria-label="+0.5">+</button>
             </div>
           </div>
@@ -113,7 +113,7 @@
             <label for="advanceMo" class="label" data-text="advanceLabel">Advance rent (months)</label>
             <div class="stepper">
               <button id="advDown" type="button" aria-label="-0.5">−</button>
-              <input id="advanceMo" type="number" inputmode="decimal" min="0" max="12" step="0.5" value="1">
+              <input size="1" id="advanceMo" type="number" inputmode="decimal" min="0" max="12" step="0.01" value="1">
               <button id="advUp" type="button" aria-label="+0.5">+</button>
             </div>
           </div>
@@ -131,17 +131,17 @@
           <label for="kwh" class="label" data-text="kwhLabel">Monthly usage (kWh / units)</label>
           <div class="stepper">
             <button id="kwhDown" type="button" aria-label="-50">−50</button>
-            <input id="kwh" type="number" inputmode="numeric" min="0" max="5000" step="10" value="250">
+            <input size="1" id="kwh" type="number" inputmode="numeric" min="0" max="5000" step="1" value="250">
             <button id="kwhUp" type="button" aria-label="+50">+50</button>
           </div>
-          <input id="kwhRange" type="range" min="0" max="1000" step="10" value="250" aria-label="Monthly usage slider">
+          <input size="1" id="kwhRange" type="range" min="0" max="1000" step="10" value="250" aria-label="Monthly usage slider">
         </div>
 
         <div class="field">
           <label for="landlordRate" class="label" data-text="rateLabel">Landlord rate (฿ / unit)</label>
           <div class="stepper">
             <button id="rateDown" type="button" aria-label="-0.5">−0.5</button>
-            <input id="landlordRate" type="number" inputmode="decimal" min="1" max="30" step="0.5" value="7">
+            <input size="1" id="landlordRate" type="number" inputmode="decimal" min="1" max="30" step="0.01" value="7">
             <button id="rateUp" type="button" aria-label="+0.5">+0.5</button>
           </div>
         </div>
@@ -202,6 +202,7 @@
         <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
       </div>
       <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+      <small class="law-source"></small>
     </section>
   </main>
 
@@ -210,6 +211,7 @@
       <h2 id="guide" data-text="help">Help &amp; Thai Rules</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <select id="language" aria-label="Language"></select>
     <button id="share" type="button" data-text="share">Share</button>
 
     <section class="help-section">
@@ -238,6 +240,7 @@
     <section class="help-section">
       <h3 data-text="regionHeading">Applicable Country &amp; Disclaimer</h3>
       <p data-text="regionNotice"></p>
+      <small class="law-source"></small>
     </section>
 
     <!-- web:install -->

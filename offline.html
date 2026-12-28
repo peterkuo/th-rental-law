@@ -36,12 +36,12 @@
 
 [hidden] { display: none !important; }
 /* Keep the backdrop full-bleed and the header below the upper blur. */
-:root { --top-gap: 40px }
+:root { --top-gap: 16px }
 @supports (height: 1svh) {
-  :root { --top-gap: clamp(40px, 6svh, 72px) }
+  :root { --top-gap: clamp(12px, 2svh, 24px) }
 }
 @media (max-height: 500px) {
-  :root { --top-gap: 28px }
+  :root { --top-gap: 10px }
 }
 
 body {
@@ -50,6 +50,7 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
 }
 
@@ -57,6 +58,7 @@ main {
   width: min(100%, 48rem);
   min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   align-content: start;
 }
@@ -147,6 +149,7 @@ button:active { filter: brightness(0.92) }
   border-radius: var(--radius);
   padding: 14px 16px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   min-width: 0;
 }
@@ -196,6 +199,7 @@ button:active { filter: brightness(0.92) }
   border-radius: 12px;
   padding: 10px 12px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2px;
 }
 
@@ -221,6 +225,7 @@ button:active { filter: brightness(0.92) }
 
 .field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   min-width: 0;
 }
@@ -303,6 +308,7 @@ input[type="range"] {
 
 .compare-bars {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
   background: var(--bg);
   border: 1px solid var(--line);
@@ -312,6 +318,7 @@ input[type="range"] {
 
 .bar-row {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 4px;
 }
 
@@ -352,6 +359,7 @@ input[type="range"] {
   border-radius: 10px;
   padding: 8px 10px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2px;
 }
 
@@ -371,6 +379,7 @@ input[type="range"] {
 
 .check-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
 }
 
@@ -516,6 +525,7 @@ p { margin-top: .25rem }
 
 .rule-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   margin-block: 8px;
 }
@@ -608,6 +618,40 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
     scroll-behavior: auto !important;
   }
 }
+
+#lawWarning {
+  margin: 0;
+  padding: 8px 12px;
+  color: #644607;
+  background: #fff2bf;
+  border-radius: 10px;
+  font-size: .9rem;
+}
+.law-source { color: var(--muted); font-size: .78rem; overflow-wrap: anywhere }
+dialog #language { width: 100%; margin-block: 6px }
+input, output, .num { min-width: 0; font-variant-numeric: tabular-nums }
+output, .num { overflow-wrap: anywhere }
+.topbar { flex-wrap: nowrap }
+.brand { flex: 1 }
+@media (max-width: 600px) {
+  :root { --top-gap: 10px }
+  .title-row { gap: 4px; flex-wrap: nowrap }
+  .title-row strong { font-size: clamp(.87rem, 4vw, 1rem); line-height: 1.15 }
+  .region-badge { display: none }
+  .card { padding: 12px; gap: 9px }
+}
+@media (min-width: 980px) {
+  main {
+    width: min(100%, 73rem);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .topbar, #lawWarning, .mode-tabs { grid-column: 1 / -1 }
+  .hero-card { grid-column: 1 }
+
+}
+
+.cap-pair { grid-column: 1 / -1 }
 </style>
 </head>
 <body>
@@ -625,10 +669,10 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
         </span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
         <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
+    <p id="lawWarning" role="status" hidden></p>
 
     <section class="card hero-card" aria-live="polite">
       <div class="hero-head">
@@ -681,7 +725,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
           <label for="rent" class="label" data-text="rentLabel">Monthly rent (THB)</label>
           <div class="stepper">
             <button id="rentDown" type="button" aria-label="-1000">−1k</button>
-            <input id="rent" type="number" inputmode="numeric" min="1000" max="500000" step="500" value="12000">
+            <input size="1" id="rent" type="number" inputmode="numeric" min="1000" max="500000" step="500" value="12000">
             <button id="rentUp" type="button" aria-label="+1000">+1k</button>
           </div>
         </div>
@@ -691,7 +735,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
             <label for="depositMo" class="label" data-text="depositLabel">Security deposit (months)</label>
             <div class="stepper">
               <button id="depDown" type="button" aria-label="-0.5">−</button>
-              <input id="depositMo" type="number" inputmode="decimal" min="0" max="12" step="0.5" value="2">
+              <input size="1" id="depositMo" type="number" inputmode="decimal" min="0" max="12" step="0.01" value="2">
               <button id="depUp" type="button" aria-label="+0.5">+</button>
             </div>
           </div>
@@ -699,7 +743,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
             <label for="advanceMo" class="label" data-text="advanceLabel">Advance rent (months)</label>
             <div class="stepper">
               <button id="advDown" type="button" aria-label="-0.5">−</button>
-              <input id="advanceMo" type="number" inputmode="decimal" min="0" max="12" step="0.5" value="1">
+              <input size="1" id="advanceMo" type="number" inputmode="decimal" min="0" max="12" step="0.01" value="1">
               <button id="advUp" type="button" aria-label="+0.5">+</button>
             </div>
           </div>
@@ -717,17 +761,17 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
           <label for="kwh" class="label" data-text="kwhLabel">Monthly usage (kWh / units)</label>
           <div class="stepper">
             <button id="kwhDown" type="button" aria-label="-50">−50</button>
-            <input id="kwh" type="number" inputmode="numeric" min="0" max="5000" step="10" value="250">
+            <input size="1" id="kwh" type="number" inputmode="numeric" min="0" max="5000" step="1" value="250">
             <button id="kwhUp" type="button" aria-label="+50">+50</button>
           </div>
-          <input id="kwhRange" type="range" min="0" max="1000" step="10" value="250" aria-label="Monthly usage slider">
+          <input size="1" id="kwhRange" type="range" min="0" max="1000" step="10" value="250" aria-label="Monthly usage slider">
         </div>
 
         <div class="field">
           <label for="landlordRate" class="label" data-text="rateLabel">Landlord rate (฿ / unit)</label>
           <div class="stepper">
             <button id="rateDown" type="button" aria-label="-0.5">−0.5</button>
-            <input id="landlordRate" type="number" inputmode="decimal" min="1" max="30" step="0.5" value="7">
+            <input size="1" id="landlordRate" type="number" inputmode="decimal" min="1" max="30" step="0.01" value="7">
             <button id="rateUp" type="button" aria-label="+0.5">+0.5</button>
           </div>
         </div>
@@ -788,6 +832,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
         <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
       </div>
       <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+      <small class="law-source"></small>
     </section>
   </main>
 
@@ -796,6 +841,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
       <h2 id="guide" data-text="help">Help &amp; Thai Rules</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <select id="language" aria-label="Language"></select>
     <button id="share" type="button" data-text="share">Share</button>
 
     <section class="help-section">
@@ -824,6 +870,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
     <section class="help-section">
       <h3 data-text="regionHeading">Applicable Country &amp; Disclaimer</h3>
       <p data-text="regionNotice"></p>
+      <small class="law-source"></small>
     </section>
 
     <p data-text="fixedVersion"></p>
@@ -1100,6 +1147,29 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 <script>
 'use strict';
 
+// Annual review is a maintenance checkpoint, not a statutory sunset.
+const LAW_META = Object.freeze({
+  region: 'TH',
+  taxYear: 2026,
+  effectiveFrom: '2025-09-04',
+  reviewDue: '2026-12-31',
+  authority: "OCPB · 2568",
+  officialUrl: 'https://www.ocpb.go.th/news_view_plan.php?nid=17711'
+});
+
+// Anchor the native step grid at the entered value, including off-grid amounts.
+function sliderBounds(value) {
+  const step = 10;
+  const min = Number((value % step).toFixed(8));
+  const max = Math.min(5000, Math.max(1000, Math.ceil(value / 1000) * 1000));
+  return { min, max };
+}
+
+function needsLawReview(now = new Date()) {
+  // Both jurisdictions use UTC+7, including at the year boundary.
+  return new Date(now.getTime() + 7 * 3600000).toISOString().slice(0, 10) > LAW_META.reviewDue;
+}
+
 (function (root) {
   const OCPB_REGIMES = {
     '2568': {
@@ -1308,6 +1378,7 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
   }
 
   const api = {
+    LAW_META, needsLawReview, sliderBounds,
     OCPB_REGIMES,
     ERC_FT_CYCLES,
     TARIFF_TYPES,
@@ -1519,7 +1590,11 @@ function render() {
   if (document.activeElement !== el('depositMo')) el('depositMo').value = String(state.depositMonths);
   if (document.activeElement !== el('advanceMo')) el('advanceMo').value = String(state.advanceMonths);
   if (document.activeElement !== el('kwh')) el('kwh').value = String(state.kwh);
-  el('kwhRange').value = String(Math.min(1000, state.kwh));
+  const slider = el('kwhRange');
+  const bounds = sliderBounds(state.kwh);
+  slider.min = String(bounds.min);
+  slider.max = String(Math.max(Number(slider.max), bounds.max));
+  slider.value = String(state.kwh);
   if (document.activeElement !== el('landlordRate')) el('landlordRate').value = String(state.landlordRate);
 
   // Hero status
@@ -1547,12 +1622,12 @@ function render() {
   pill.dataset.status = overallStatus;
   pill.textContent = statusLabel;
 
-  el('heroCapValue').textContent = `${fmt(dep.totalMonths, dep.totalMonths % 1 ? 1 : 0)} mo · ฿${fmt(dep.totalUpfrontThb)}`;
+  el('heroCapValue').textContent = `${fmt(dep.totalMonths, dep.totalMonths % 1 ? 2 : 0)} ${currentLang() === 'th' ? 'เดือน' : 'mo'} · ฿${fmt(dep.totalUpfrontThb)}`;
   if (!dep.covered) {
     el('heroCapSub').textContent = fill(t.heroCapExempt, { minUnits: regime.minUnits });
   } else if (capOver) {
     el('heroCapSub').textContent = fill(t.heroCapOver, {
-      excess: fmt(dep.excessMonths, dep.excessMonths % 1 ? 1 : 0),
+      excess: fmt(dep.excessMonths, dep.excessMonths % 1 ? 2 : 0),
       excessThb: fmt(dep.excessThb)
     });
   } else {
@@ -1572,6 +1647,12 @@ function render() {
     billed: fmt(state.landlordRate, 2)
   });
 
+  el('refundBanner').hidden = !dep.covered;
+  const thai = currentLang() === 'th';
+  const notice = thai ? 'ตรวจเงื่อนไขการบอกเลิกในสัญญา' : 'Check the notice period in your lease';
+  const refund = thai ? 'ตรวจวันคืนเงินประกันตามสัญญา' : 'Check your agreed deposit return date';
+  document.querySelector('[data-text="chkNotice30"]').textContent = dep.covered ? t.chkNotice30 : notice;
+  document.querySelector('[data-text="chkRefundDeadline"]').textContent = dep.covered ? t.chkRefundDeadline : refund;
   el('refundBanner').textContent = fill(t.refundNote, {
     clean: dep.refundDaysClean,
     damage: dep.refundDaysDamage
@@ -1581,18 +1662,18 @@ function render() {
   const depPill = el('depositPill');
   if (!dep.covered) {
     depPill.dataset.status = 'warn';
-    depPill.textContent = fill(t.depositRulePillExempt, { total: fmt(dep.totalMonths, dep.totalMonths % 1 ? 1 : 0) });
+    depPill.textContent = fill(t.depositRulePillExempt, { total: fmt(dep.totalMonths, dep.totalMonths % 1 ? 2 : 0) });
   } else if (capOver) {
     depPill.dataset.status = 'danger';
     depPill.textContent = fill(t.depositRulePillOver, {
-      total: fmt(dep.totalMonths, dep.totalMonths % 1 ? 1 : 0),
+      total: fmt(dep.totalMonths, dep.totalMonths % 1 ? 2 : 0),
       max: dep.maxAllowedMonths,
-      excess: fmt(dep.excessMonths, dep.excessMonths % 1 ? 1 : 0)
+      excess: fmt(dep.excessMonths, dep.excessMonths % 1 ? 2 : 0)
     });
   } else {
     depPill.dataset.status = 'ok';
     depPill.textContent = fill(t.depositRulePillOk, {
-      total: fmt(dep.totalMonths, dep.totalMonths % 1 ? 1 : 0),
+      total: fmt(dep.totalMonths, dep.totalMonths % 1 ? 2 : 0),
       max: dep.maxAllowedMonths
     });
   }
@@ -1639,13 +1720,28 @@ function render() {
 
   lastSummary = [
     `${t.appTitle} (${t.regionBadge})`,
-    `${t.heroCapLabel}: ${fmt(dep.totalMonths, dep.totalMonths % 1 ? 1 : 0)} mo (฿${fmt(dep.totalUpfrontThb)}) — ${depPill.textContent}`,
+    `${t.heroCapLabel}: ${fmt(dep.totalMonths, dep.totalMonths % 1 ? 2 : 0)} ${currentLang() === 'th' ? 'เดือน' : 'mo'} (฿${fmt(dep.totalUpfrontThb)}) — ${depPill.textContent}`,
     `${t.heroElecLabel}: ${fmt(state.kwh)} kWh · ${t.bdOfficial} ฿${fmt(elec.official.total, 2)} (฿${fmt(elec.official.effectiveRate, 2)}/u) vs ${t.bdLandlord} ฿${fmt(elec.landlordTotal, 2)} (฿${fmt(state.landlordRate, 2)}/u) → ${elec.overchargeThb > 0 ? `+฿${fmt(elec.overchargeThb, 2)}/mo (+฿${fmt(elec.annualOverchargeThb)}/yr)` : '฿0'}`,
     `${t.sectionChecklist}: ${done}/${calc.CHECKLIST_ITEMS.length}`
   ].join('\n');
 }
 
+function updateLawNotice() {
+  const banner = el('lawWarning');
+  banner.hidden = !needsLawReview();
+  banner.textContent = currentLang() === 'en'
+    ? 'Review due. Check the latest official guidance before using these estimates.'
+    : 'ถึงเวลาทบทวนข้อมูล โปรดตรวจสอบประกาศล่าสุดของทางการก่อนใช้ผลคำนวณ';
+  for (const node of document.querySelectorAll('.law-source')) {
+    node.textContent = LAW_META.taxYear + ' · ' + LAW_META.authority;
+    node.title = LAW_META.officialUrl;
+  }
+}
+document.addEventListener('visibilitychange', updateLawNotice);
+window.addEventListener('pageshow', updateLawNotice);
+
 function translate() {
+  updateLawNotice();
   const code = currentLang();
   const t = messages[code];
   document.documentElement.lang = code;
