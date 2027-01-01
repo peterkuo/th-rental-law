@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "th-rental-law",
+  "defaultLang": "th",
+  "accent": "#0f766e",
+  "accentSoft": "#f0fdfa",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "a667dbb4a8db771a486a3182e6df46bd9a48d6e9ce471e60aca11660db756eac",
+    "site.js": "941a2d7e4b1ca2f2126b1f1f5b7ceeefc1a0b56266bb4f2c4a03669bfbec35b8",
+    "download.js": "b5fccc0dd3a2d77c959acf185ae3f20bdba29cd88038cec07836bfaac3061413",
+    "style.css": "e08aa516695755d4378d8a67843fb65bbca44729a08509923f4e57b2fcf03d11"
+  }
+}

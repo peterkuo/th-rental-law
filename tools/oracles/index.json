@@ -1,0 +1,1380 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "th-rental-law",
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": null,
+      "grouped": [
+        "15,000.00",
+        null
+      ],
+      "min": "100",
+      "max": "100000000",
+      "extra": [
+        [
+          "10000",
+          1000000
+        ],
+        [
+          "15000.00",
+          1500000
+        ],
+        [
+          "12345.67",
+          1234567
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "15000.123",
+          null
+        ]
+      ],
+      "basis": "TH-OCPB-RENT: Strict positive THB monthly rent parser (1.00..1000000.00, 2 decimal places / satang, ungrouped, unsigned)"
+    },
+    "fields": {
+      "landlordUnitsField": {
+        "field": "landlordUnitsCount",
+        "outputId": "isOcpbCovered",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "3",
+          true
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "0",
+            null
+          ],
+          [
+            "-1",
+            null
+          ],
+          [
+            "10001",
+            null
+          ],
+          [
+            "3.5",
+            null
+          ]
+        ],
+        "basis": "Landlord residential units integer (1..10000)"
+      },
+      "monthlyRentField": {
+        "field": "monthlyRentThb",
+        "outputId": "maxUpfrontThb",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "15000.00",
+          4500000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "0.00",
+            null
+          ],
+          [
+            "-500.00",
+            null
+          ],
+          [
+            "1000000.01",
+            null
+          ],
+          [
+            "15,000.00",
+            null
+          ],
+          [
+            "15000.123",
+            null
+          ]
+        ],
+        "basis": "Monthly rent in THB (1.00..1000000.00, ungrouped, <=2dp)"
+      },
+      "depositMonthsField": {
+        "field": "depositMonths",
+        "outputId": "depositThb",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "2.00",
+          3000000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-0.50",
+            null
+          ],
+          [
+            "12.01",
+            null
+          ],
+          [
+            "2.123",
+            null
+          ]
+        ],
+        "basis": "Security deposit in months (0.00..12.00, <=2dp)"
+      },
+      "advanceMonthsField": {
+        "field": "advanceMonths",
+        "outputId": "advanceRentThb",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "1.00",
+          1500000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "12.01",
+            null
+          ],
+          [
+            "1.123",
+            null
+          ]
+        ],
+        "basis": "Advance rent in months (0.00..12.00, <=2dp)"
+      },
+      "leaseTermField": {
+        "field": "leaseTermMonths",
+        "outputId": "minStayMonthsX100",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "12",
+          600
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "0",
+            null
+          ],
+          [
+            "-6",
+            null
+          ],
+          [
+            "121",
+            null
+          ],
+          [
+            "12.5",
+            null
+          ]
+        ],
+        "basis": "Fixed lease duration integer months (1..120)"
+      },
+      "monthlyKwhField": {
+        "field": "monthlyKwh",
+        "outputId": "landlordElecBillThb",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "250",
+          175000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-10",
+            null
+          ],
+          [
+            "10001",
+            null
+          ],
+          [
+            "250.5",
+            null
+          ]
+        ],
+        "basis": "Monthly electricity consumption integer kWh (0..10000)"
+      },
+      "landlordElecRateField": {
+        "field": "landlordElecRateThb",
+        "outputId": "monthlyElecMarkupThb",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "7.00",
+          70500
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "50.01",
+            null
+          ],
+          [
+            "7.123",
+            null
+          ]
+        ],
+        "basis": "Landlord electricity rate THB/kWh (0.00..50.00, <=2dp)"
+      },
+      "officialElecRateField": {
+        "field": "officialElecRateThb",
+        "outputId": "officialElecBillThb",
+        "evaluationDate": "2026-06-01",
+        "valid": [
+          "4.18",
+          104500
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "-1.00",
+            null
+          ],
+          [
+            "50.01",
+            null
+          ],
+          [
+            "4.185",
+            null
+          ]
+        ],
+        "basis": "Official MEA/PEA electricity rate THB/kWh (0.00..50.00, <=2dp)"
+      }
+    },
+    "boundaries": {
+      "ocpbUnitThreshold": {
+        "field": "landlordUnitsCount",
+        "outputId": "isOcpbCovered",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "2",
+          false
+        ],
+        "at": [
+          "3",
+          true
+        ],
+        "after": [
+          "5",
+          true
+        ],
+        "basis": "OCPB B.E. 2568 lowers controlled-contract threshold to >= 3 residential units"
+      },
+      "depositCapTrigger": {
+        "field": "depositMonths",
+        "outputId": "excessUpfrontThb",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "2.00",
+          0
+        ],
+        "at": [
+          "2.01",
+          15000
+        ],
+        "after": [
+          "3.00",
+          1500000
+        ],
+        "basis": "With 1.00m advance rent, deposit > 2.00m exceeds 3-month combined cap"
+      },
+      "utilityMarkupTrigger": {
+        "field": "landlordElecRateThb",
+        "outputId": "monthlyElecMarkupThb",
+        "evaluationDate": "2026-06-01",
+        "before": [
+          "4.18",
+          0
+        ],
+        "at": [
+          "4.19",
+          250
+        ],
+        "after": [
+          "7.00",
+          70500
+        ],
+        "basis": "Any electricity rate above official 4.18 THB/kWh triggers utility markup overcharge"
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "O01",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-ocpb-2568-2026",
+      "input": {
+        "landlordUnitsCount": "5",
+        "monthlyRentThb": "15000.00",
+        "depositMonths": "2.00",
+        "advanceMonths": "1.00",
+        "leaseTermMonths": "12",
+        "monthlyKwh": "250",
+        "landlordElecRateThb": "4.18",
+        "officialElecRateThb": "4.18"
+      },
+      "expected": {
+        "isOcpbCovered": true,
+        "totalUpfrontMonthsX100": 300,
+        "capMonthsX100": 300,
+        "excessMonthsX100": 0,
+        "depositThb": 3000000,
+        "advanceRentThb": 1500000,
+        "requestedUpfrontThb": 4500000,
+        "maxUpfrontThb": 4500000,
+        "excessUpfrontThb": 0,
+        "isUpfrontCompliant": true,
+        "minStayMonthsX100": 600,
+        "earlyExitNoticeDays": 30,
+        "refundDaysNoDamage": 7,
+        "refundDaysWithInspection": 14,
+        "monthlyElecMarkupThb": 0,
+        "isFullyCompliant": true
+      },
+      "sourceRefs": [
+        "https://www.ocpb.go.th/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 1: 5 units, THB 15k, 2m dep + 1m adv, fair elec -> fully compliant — 5 units >=3 covered; 3m cap=45,000; 12m*50%=6.00m; fair elec=0 markup"
+      ]
+    },
+    {
+      "id": "O02",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-ocpb-2568-2026",
+      "input": {
+        "landlordUnitsCount": "3",
+        "monthlyRentThb": "10000.00",
+        "depositMonths": "2.00",
+        "advanceMonths": "1.00",
+        "leaseTermMonths": "12",
+        "monthlyKwh": "250",
+        "landlordElecRateThb": "4.18",
+        "officialElecRateThb": "4.18"
+      },
+      "expected": {
+        "isOcpbCovered": true,
+        "requestedUpfrontThb": 3000000,
+        "maxUpfrontThb": 3000000,
+        "excessUpfrontThb": 0,
+        "isUpfrontCompliant": true,
+        "minStayMonthsX100": 600,
+        "isFullyCompliant": true
+      },
+      "sourceRefs": [
+        "https://www.ocpb.go.th/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 2: 3 units (B.E. 2568 threshold), THB 10k, 2m dep + 1m adv — 3 units triggers B.E. 2568; 3*10,000=30,000 cap, 0 excess"
+      ]
+    },
+    {
+      "id": "O03",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-ocpb-2568-2026",
+      "input": {
+        "landlordUnitsCount": "2",
+        "monthlyRentThb": "15000.00",
+        "depositMonths": "2.00",
+        "advanceMonths": "1.00",
+        "leaseTermMonths": "12",
+        "monthlyKwh": "250",
+        "landlordElecRateThb": "7.00",
+        "officialElecRateThb": "4.18"
+      },
+      "expected": {
+        "isOcpbCovered": false,
+        "capMonthsX100": 0,
+        "maxUpfrontThb": 0,
+        "excessUpfrontThb": 0,
+        "excessMonthsX100": 0,
+        "isUpfrontCompliant": true,
+        "isIllegalUtilityMarkup": false,
+        "isFullyCompliant": false
+      },
+      "sourceRefs": [
+        "https://www.ocpb.go.th/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 3: 2 units private landlord (<3) -> exempt from OCPB — 2 units < 3 -> private landlord exempt; maxUpfrontThb=0, excess=0"
+      ]
+    },
+    {
+      "id": "O04",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-ocpb-2568-2026",
+      "input": {
+        "landlordUnitsCount": "5",
+        "monthlyRentThb": "15000.00",
+        "depositMonths": "2.00",
+        "advanceMonths": "1.00",
+        "leaseTermMonths": "12",
+        "monthlyKwh": "250",
+        "landlordElecRateThb": "7.00",
+        "officialElecRateThb": "4.18"
+      },
+      "expected": {
+        "minStayMonthsX100": 600,
+        "earlyExitNoticeDays": 30,
+        "refundDaysNoDamage": 7,
+        "refundDaysWithInspection": 14
+      },
+      "sourceRefs": [
+        "https://www.ocpb.go.th/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 4: 12-month lease -> 50% early-exit = 6.00 months + 30d notice — 12 * 0.50 = 6.00 months (600); 30-day written notice"
+      ]
+    },
+    {
+      "id": "O05",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-ocpb-2568-2026",
+      "input": {
+        "landlordUnitsCount": "5",
+        "monthlyRentThb": "20000.00",
+        "depositMonths": "2.00",
+        "advanceMonths": "2.00",
+        "leaseTermMonths": "12",
+        "monthlyKwh": "250",
+        "landlordElecRateThb": "7.00",
+        "officialElecRateThb": "4.18"
+      },
+      "expected": {
+        "isOcpbCovered": true,
+        "totalUpfrontMonthsX100": 400,
+        "excessMonthsX100": 100,
+        "requestedUpfrontThb": 8000000,
+        "maxUpfrontThb": 6000000,
+        "excessUpfrontThb": 2000000,
+        "isUpfrontCompliant": false,
+        "isFullyCompliant": false
+      },
+      "sourceRefs": [
+        "https://www.ocpb.go.th/"
+      ],
+      "derivation": [
+        "LAW-SPEC Case 5: 5 units, THB 20k, 2m dep + 2m adv = 4m -> excess THB 20k — 4m=80,000 vs 3m cap=60,000 -> excess=20,000 THB (1.00m)"
+      ]
+    },
+    {
+      "id": "O06",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-ocpb-2568-2026",
+      "input": {
+        "landlordUnitsCount": "5",
+        "monthlyRentThb": "15000.00",
+        "depositMonths": "2.00",
+        "advanceMonths": "1.00",
+        "leaseTermMonths": "12",
+        "monthlyKwh": "250",
+        "landlordElecRateThb": "7.00",
+        "officialElecRateThb": "4.18"
+      },
+      "expected": {
+        "isOcpbCovered": true,
+        "requestedUpfrontThb": 4500000,
+        "excessUpfrontThb": 0,
+        "landlordElecBillThb": 175000,
+        "officialElecBillThb": 104500,
+        "monthlyElecMarkupThb": 70500,
+        "annualElecMarkupThb": 846000,
+        "hasUtilityMarkup": true,
+        "isIllegalUtilityMarkup": true,
+        "isFullyCompliant": false
+      },
+      "sourceRefs": [
+        "https://www.ocpb.go.th/"
+      ],
+      "derivation": [
+        "Default state: 5 units, THB 15k, 2+1m compliant upfront, 250 kWh @ 7.00 vs 4.18 — 250*(7.00-4.18)=705.00/mo, 8,460.00/yr illegal markup"
+      ]
+    },
+    {
+      "id": "O07",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-ocpb-2568-2026",
+      "input": {
+        "landlordUnitsCount": "1",
+        "monthlyRentThb": "15000.00",
+        "depositMonths": "3.00",
+        "advanceMonths": "1.00",
+        "leaseTermMonths": "12",
+        "monthlyKwh": "250",
+        "landlordElecRateThb": "7.00",
+        "officialElecRateThb": "4.18"
+      },
+      "expected": {
+        "isOcpbCovered": false,
+        "requestedUpfrontThb": 6000000,
+        "maxUpfrontThb": 0,
+        "excessUpfrontThb": 0,
+        "isUpfrontCompliant": true
+      },
+      "sourceRefs": [
+        "https://www.ocpb.go.th/"
+      ],
+      "derivation": [
+        "1 unit private landlord -> exempt even with 4m upfront — 1 unit exempt from OCPB cap despite 4m requested"
+      ]
+    },
+    {
+      "id": "O08",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-ocpb-2568-2026",
+      "input": {
+        "landlordUnitsCount": "4",
+        "monthlyRentThb": "12000.00",
+        "depositMonths": "2.50",
+        "advanceMonths": "1.00",
+        "leaseTermMonths": "12",
+        "monthlyKwh": "250",
+        "landlordElecRateThb": "7.00",
+        "officialElecRateThb": "4.18"
+      },
+      "expected": {
+        "isOcpbCovered": true,
+        "totalUpfrontMonthsX100": 350,
+        "excessMonthsX100": 50,
+        "requestedUpfrontThb": 4200000,
+        "maxUpfrontThb": 3600000,
+        "excessUpfrontThb": 600000,
+        "isUpfrontCompliant": false
+      },
+      "sourceRefs": [
+        "https://www.ocpb.go.th/"
+      ],
+      "derivation": [
+        "4 units landlord (covered under B.E. 2568, previously exempt under 2562) — 4 units covered; 3.5m=42,000 vs 3m=36,000 -> excess 6,000"
+      ]
+    },
+    {
+      "id": "O09",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-ocpb-2568-2026",
+      "input": {
+        "landlordUnitsCount": "5",
+        "monthlyRentThb": "15000.00",
+        "depositMonths": "2.00",
+        "advanceMonths": "1.00",
+        "leaseTermMonths": "6",
+        "monthlyKwh": "250",
+        "landlordElecRateThb": "7.00",
+        "officialElecRateThb": "4.18"
+      },
+      "expected": {
+        "minStayMonthsX100": 300,
+        "earlyExitNoticeDays": 30
+      },
+      "sourceRefs": [
+        "https://www.ocpb.go.th/"
+      ],
+      "derivation": [
+        "6-month short lease -> 50% early-exit = 3.00 months — 6 * 0.50 = 3.00 months (300)"
+      ]
+    },
+    {
+      "id": "O10",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-ocpb-2568-2026",
+      "input": {
+        "landlordUnitsCount": "5",
+        "monthlyRentThb": "15000.00",
+        "depositMonths": "2.00",
+        "advanceMonths": "1.00",
+        "leaseTermMonths": "9",
+        "monthlyKwh": "250",
+        "landlordElecRateThb": "7.00",
+        "officialElecRateThb": "4.18"
+      },
+      "expected": {
+        "minStayMonthsX100": 450,
+        "earlyExitNoticeDays": 30
+      },
+      "sourceRefs": [
+        "https://www.ocpb.go.th/"
+      ],
+      "derivation": [
+        "9-month odd lease -> 50% early-exit = 4.50 months exact — 9 * 0.50 = 4.50 months (450)"
+      ]
+    },
+    {
+      "id": "O11",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-ocpb-2568-2026",
+      "input": {
+        "landlordUnitsCount": "5",
+        "monthlyRentThb": "15000.00",
+        "depositMonths": "2.00",
+        "advanceMonths": "1.00",
+        "leaseTermMonths": "1",
+        "monthlyKwh": "250",
+        "landlordElecRateThb": "7.00",
+        "officialElecRateThb": "4.18"
+      },
+      "expected": {
+        "minStayMonthsX100": 50,
+        "earlyExitNoticeDays": 30
+      },
+      "sourceRefs": [
+        "https://www.ocpb.go.th/"
+      ],
+      "derivation": [
+        "1-month minimum lease -> 50% early-exit = 0.50 months — 1 * 0.50 = 0.50 months (50)"
+      ]
+    },
+    {
+      "id": "O12",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-ocpb-2568-2026",
+      "input": {
+        "landlordUnitsCount": "5",
+        "monthlyRentThb": "15000.00",
+        "depositMonths": "2.00",
+        "advanceMonths": "1.00",
+        "leaseTermMonths": "24",
+        "monthlyKwh": "250",
+        "landlordElecRateThb": "7.00",
+        "officialElecRateThb": "4.18"
+      },
+      "expected": {
+        "minStayMonthsX100": 1200,
+        "earlyExitNoticeDays": 30
+      },
+      "sourceRefs": [
+        "https://www.ocpb.go.th/"
+      ],
+      "derivation": [
+        "24-month 2-year lease -> 50% early-exit = 12.00 months — 24 * 0.50 = 12.00 months (1200)"
+      ]
+    },
+    {
+      "id": "O13",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-ocpb-2568-2026",
+      "input": {
+        "landlordUnitsCount": "5",
+        "monthlyRentThb": "15000.00",
+        "depositMonths": "2.00",
+        "advanceMonths": "1.00",
+        "leaseTermMonths": "36",
+        "monthlyKwh": "250",
+        "landlordElecRateThb": "7.00",
+        "officialElecRateThb": "4.18"
+      },
+      "expected": {
+        "minStayMonthsX100": 1800,
+        "earlyExitNoticeDays": 30
+      },
+      "sourceRefs": [
+        "https://www.ocpb.go.th/"
+      ],
+      "derivation": [
+        "36-month 3-year lease -> 50% early-exit = 18.00 months — 36 * 0.50 = 18.00 months (1800)"
+      ]
+    },
+    {
+      "id": "O14",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-ocpb-2568-2026",
+      "input": {
+        "landlordUnitsCount": "5",
+        "monthlyRentThb": "15000.00",
+        "depositMonths": "2.00",
+        "advanceMonths": "1.00",
+        "leaseTermMonths": "120",
+        "monthlyKwh": "250",
+        "landlordElecRateThb": "7.00",
+        "officialElecRateThb": "4.18"
+      },
+      "expected": {
+        "minStayMonthsX100": 6000,
+        "earlyExitNoticeDays": 30
+      },
+      "sourceRefs": [
+        "https://www.ocpb.go.th/"
+      ],
+      "derivation": [
+        "120-month max lease -> 50% early-exit = 60.00 months — 120 * 0.50 = 60.00 months (6000)"
+      ]
+    },
+    {
+      "id": "O15",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-ocpb-2568-2026",
+      "input": {
+        "landlordUnitsCount": "5",
+        "monthlyRentThb": "15000.00",
+        "depositMonths": "2.00",
+        "advanceMonths": "1.00",
+        "leaseTermMonths": "7",
+        "monthlyKwh": "250",
+        "landlordElecRateThb": "7.00",
+        "officialElecRateThb": "4.18"
+      },
+      "expected": {
+        "minStayMonthsX100": 350
+      },
+      "sourceRefs": [
+        "https://www.ocpb.go.th/"
+      ],
+      "derivation": [
+        "7-month odd lease -> 50% early-exit = 3.50 months — 7 * 0.50 = 3.50 months (350)"
+      ]
+    },
+    {
+      "id": "O16",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-ocpb-2568-2026",
+      "input": {
+        "landlordUnitsCount": "5",
+        "monthlyRentThb": "15000.00",
+        "depositMonths": "0.00",
+        "advanceMonths": "1.00",
+        "leaseTermMonths": "12",
+        "monthlyKwh": "0",
+        "landlordElecRateThb": "7.00",
+        "officialElecRateThb": "4.18"
+      },
+      "expected": {
+        "totalUpfrontMonthsX100": 100,
+        "depositThb": 0,
+        "advanceRentThb": 1500000,
+        "requestedUpfrontThb": 1500000,
+        "excessUpfrontThb": 0,
+        "isUpfrontCompliant": true,
+        "isFullyCompliant": true
+      },
+      "sourceRefs": [
+        "https://www.ocpb.go.th/"
+      ],
+      "derivation": [
+        "Zero deposit + 1m advance rent -> 1.00m total, compliant — 0m dep + 1m adv = 15,000 <= 45,000 cap; 0 kWh -> compliant"
+      ]
+    },
+    {
+      "id": "O17",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-ocpb-2568-2026",
+      "input": {
+        "landlordUnitsCount": "5",
+        "monthlyRentThb": "15000.00",
+        "depositMonths": "0.00",
+        "advanceMonths": "0.00",
+        "leaseTermMonths": "12",
+        "monthlyKwh": "0",
+        "landlordElecRateThb": "7.00",
+        "officialElecRateThb": "4.18"
+      },
+      "expected": {
+        "totalUpfrontMonthsX100": 0,
+        "requestedUpfrontThb": 0,
+        "excessUpfrontThb": 0,
+        "isFullyCompliant": true
+      },
+      "sourceRefs": [
+        "https://www.ocpb.go.th/"
+      ],
+      "derivation": [
+        "Zero deposit + zero advance rent -> 0 THB upfront — 0 upfront requested -> 0 excess"
+      ]
+    },
+    {
+      "id": "O18",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-ocpb-2568-2026",
+      "input": {
+        "landlordUnitsCount": "5",
+        "monthlyRentThb": "15000.00",
+        "depositMonths": "3.00",
+        "advanceMonths": "0.00",
+        "leaseTermMonths": "12",
+        "monthlyKwh": "0",
+        "landlordElecRateThb": "7.00",
+        "officialElecRateThb": "4.18"
+      },
+      "expected": {
+        "totalUpfrontMonthsX100": 300,
+        "depositThb": 4500000,
+        "advanceRentThb": 0,
+        "requestedUpfrontThb": 4500000,
+        "excessUpfrontThb": 0,
+        "isUpfrontCompliant": true,
+        "isFullyCompliant": true
+      },
+      "sourceRefs": [
+        "https://www.ocpb.go.th/"
+      ],
+      "derivation": [
+        "3m deposit + 0m advance rent -> 3.00m exactly at OCPB cap — 3m+0m=3.00m exactly at B.E. 2568 combined cap"
+      ]
+    },
+    {
+      "id": "O19",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-ocpb-2568-2026",
+      "input": {
+        "landlordUnitsCount": "5",
+        "monthlyRentThb": "15000.00",
+        "depositMonths": "0.00",
+        "advanceMonths": "3.00",
+        "leaseTermMonths": "12",
+        "monthlyKwh": "0",
+        "landlordElecRateThb": "7.00",
+        "officialElecRateThb": "4.18"
+      },
+      "expected": {
+        "totalUpfrontMonthsX100": 300,
+        "depositThb": 0,
+        "advanceRentThb": 4500000,
+        "requestedUpfrontThb": 4500000,
+        "excessUpfrontThb": 0,
+        "isUpfrontCompliant": true,
+        "isFullyCompliant": true
+      },
+      "sourceRefs": [
+        "https://www.ocpb.go.th/"
+      ],
+      "derivation": [
+        "0m deposit + 3m advance rent -> 3.00m exactly at OCPB cap — 0m+3m=3.00m exactly at B.E. 2568 combined cap"
+      ]
+    },
+    {
+      "id": "O20",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-ocpb-2568-2026",
+      "input": {
+        "landlordUnitsCount": "5",
+        "monthlyRentThb": "18000.00",
+        "depositMonths": "1.50",
+        "advanceMonths": "1.50",
+        "leaseTermMonths": "12",
+        "monthlyKwh": "0",
+        "landlordElecRateThb": "7.00",
+        "officialElecRateThb": "4.18"
+      },
+      "expected": {
+        "totalUpfrontMonthsX100": 300,
+        "depositThb": 2700000,
+        "advanceRentThb": 2700000,
+        "requestedUpfrontThb": 5400000,
+        "maxUpfrontThb": 5400000,
+        "excessUpfrontThb": 0,
+        "isFullyCompliant": true
+      },
+      "sourceRefs": [
+        "https://www.ocpb.go.th/"
+      ],
+      "derivation": [
+        "1.5m deposit + 1.5m advance -> 3.00m compliant — 1.5+1.5=3.00m = 54,000 cap"
+      ]
+    },
+    {
+      "id": "O21",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-ocpb-2568-2026",
+      "input": {
+        "landlordUnitsCount": "5",
+        "monthlyRentThb": "15000.00",
+        "depositMonths": "2.01",
+        "advanceMonths": "1.00",
+        "leaseTermMonths": "12",
+        "monthlyKwh": "250",
+        "landlordElecRateThb": "7.00",
+        "officialElecRateThb": "4.18"
+      },
+      "expected": {
+        "totalUpfrontMonthsX100": 301,
+        "excessMonthsX100": 1,
+        "requestedUpfrontThb": 4515000,
+        "maxUpfrontThb": 4500000,
+        "excessUpfrontThb": 15000,
+        "isUpfrontCompliant": false
+      },
+      "sourceRefs": [
+        "https://www.ocpb.go.th/"
+      ],
+      "derivation": [
+        "Slight over-cap: 2.01m deposit + 1.00m advance on THB 15k -> excess THB 150.00 — 0.01m * 15,000 = 150.00 THB excess"
+      ]
+    },
+    {
+      "id": "O22",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-ocpb-2568-2026",
+      "input": {
+        "landlordUnitsCount": "30",
+        "monthlyRentThb": "4500.00",
+        "depositMonths": "2.00",
+        "advanceMonths": "1.00",
+        "leaseTermMonths": "12",
+        "monthlyKwh": "150",
+        "landlordElecRateThb": "8.00",
+        "officialElecRateThb": "4.18"
+      },
+      "expected": {
+        "isOcpbCovered": true,
+        "requestedUpfrontThb": 1350000,
+        "maxUpfrontThb": 1350000,
+        "excessUpfrontThb": 0,
+        "landlordElecBillThb": 120000,
+        "officialElecBillThb": 62700,
+        "monthlyElecMarkupThb": 57300,
+        "annualElecMarkupThb": 687600,
+        "isIllegalUtilityMarkup": true
+      },
+      "sourceRefs": [
+        "https://www.ocpb.go.th/"
+      ],
+      "derivation": [
+        "Dormitory THB 4,500/mo, 2m dep + 1m adv, 150 kWh @ 8.00 vs 4.18 — 150*(8.00-4.18)=573.00/mo, 6,876.00/yr"
+      ]
+    },
+    {
+      "id": "O23",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-ocpb-2568-2026",
+      "input": {
+        "landlordUnitsCount": "10",
+        "monthlyRentThb": "85000.00",
+        "depositMonths": "3.00",
+        "advanceMonths": "2.00",
+        "leaseTermMonths": "12",
+        "monthlyKwh": "600",
+        "landlordElecRateThb": "4.50",
+        "officialElecRateThb": "4.50"
+      },
+      "expected": {
+        "requestedUpfrontThb": 42500000,
+        "maxUpfrontThb": 25500000,
+        "excessUpfrontThb": 17000000,
+        "excessMonthsX100": 200,
+        "monthlyElecMarkupThb": 0,
+        "hasUtilityMarkup": false,
+        "isUpfrontCompliant": false
+      },
+      "sourceRefs": [
+        "https://www.ocpb.go.th/"
+      ],
+      "derivation": [
+        "Bangkok luxury condo THB 85,000/mo, 3m dep + 2m adv = 5m -> excess THB 170k — 5m=425k vs 3m=255k -> excess 170k; fair elec 4.50=4.50"
+      ]
+    },
+    {
+      "id": "O24",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-ocpb-2568-2026",
+      "input": {
+        "landlordUnitsCount": "5",
+        "monthlyRentThb": "15000.00",
+        "depositMonths": "2.00",
+        "advanceMonths": "1.00",
+        "leaseTermMonths": "12",
+        "monthlyKwh": "250",
+        "landlordElecRateThb": "4.00",
+        "officialElecRateThb": "4.18"
+      },
+      "expected": {
+        "landlordElecBillThb": 100000,
+        "officialElecBillThb": 104500,
+        "monthlyElecMarkupThb": 0,
+        "annualElecMarkupThb": 0,
+        "hasUtilityMarkup": false,
+        "isIllegalUtilityMarkup": false,
+        "isFullyCompliant": true
+      },
+      "sourceRefs": [
+        "https://www.ocpb.go.th/"
+      ],
+      "derivation": [
+        "Landlord charges LESS than official rate (4.00 vs 4.18) -> 0 markup (clamped) — max(0, 1000-1045)=0 markup"
+      ]
+    },
+    {
+      "id": "O25",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-ocpb-2568-2026",
+      "input": {
+        "landlordUnitsCount": "5",
+        "monthlyRentThb": "15000.00",
+        "depositMonths": "2.00",
+        "advanceMonths": "1.00",
+        "leaseTermMonths": "12",
+        "monthlyKwh": "0",
+        "landlordElecRateThb": "10.00",
+        "officialElecRateThb": "4.18"
+      },
+      "expected": {
+        "landlordElecBillThb": 0,
+        "officialElecBillThb": 0,
+        "monthlyElecMarkupThb": 0,
+        "hasUtilityMarkup": false,
+        "isFullyCompliant": true
+      },
+      "sourceRefs": [
+        "https://www.ocpb.go.th/"
+      ],
+      "derivation": [
+        "Zero kWh usage with high landlord rate 10.00 -> 0 markup — 0 kWh -> 0 bill, 0 markup"
+      ]
+    },
+    {
+      "id": "O26",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-ocpb-2568-2026",
+      "input": {
+        "landlordUnitsCount": "5",
+        "monthlyRentThb": "15000.00",
+        "depositMonths": "2.00",
+        "advanceMonths": "1.00",
+        "leaseTermMonths": "12",
+        "monthlyKwh": "1",
+        "landlordElecRateThb": "4.19",
+        "officialElecRateThb": "4.18"
+      },
+      "expected": {
+        "landlordElecBillThb": 419,
+        "officialElecBillThb": 418,
+        "monthlyElecMarkupThb": 1,
+        "annualElecMarkupThb": 12,
+        "hasUtilityMarkup": true,
+        "isIllegalUtilityMarkup": true
+      },
+      "sourceRefs": [
+        "https://www.ocpb.go.th/"
+      ],
+      "derivation": [
+        "1 kWh usage @ 4.19 vs 4.18 -> 1 satang (0.01 THB) markup — 1*(4.19-4.18)=0.01/mo, 0.12/yr"
+      ]
+    },
+    {
+      "id": "O27",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-ocpb-2568-2026",
+      "input": {
+        "landlordUnitsCount": "5",
+        "monthlyRentThb": "10000.33",
+        "depositMonths": "1.50",
+        "advanceMonths": "1.00",
+        "leaseTermMonths": "12",
+        "monthlyKwh": "0",
+        "landlordElecRateThb": "7.00",
+        "officialElecRateThb": "4.18"
+      },
+      "expected": {
+        "depositThb": 1500050,
+        "advanceRentThb": 1000033,
+        "requestedUpfrontThb": 2500083,
+        "maxUpfrontThb": 3000099,
+        "excessUpfrontThb": 0
+      },
+      "sourceRefs": [
+        "https://www.ocpb.go.th/"
+      ],
+      "derivation": [
+        "HALF_UP satang rounding: THB 10,000.33 * 1.50m = 15,000.495 -> 15,000.50 — 1000033*150/100=1500049.5->1500050; *250/100=2500082.5->2500083"
+      ]
+    },
+    {
+      "id": "O28",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-ocpb-2568-2026",
+      "input": {
+        "landlordUnitsCount": "5",
+        "monthlyRentThb": "333.33",
+        "depositMonths": "2.33",
+        "advanceMonths": "1.00",
+        "leaseTermMonths": "12",
+        "monthlyKwh": "0",
+        "landlordElecRateThb": "7.00",
+        "officialElecRateThb": "4.18"
+      },
+      "expected": {
+        "requestedUpfrontThb": 110999,
+        "maxUpfrontThb": 99999,
+        "excessUpfrontThb": 11000,
+        "excessMonthsX100": 33
+      },
+      "sourceRefs": [
+        "https://www.ocpb.go.th/"
+      ],
+      "derivation": [
+        "HALF_UP satang rounding: THB 333.33 * 3.33m -> 1,109.99 vs cap 999.99 -> excess 110.00 — 33333*333/100=110998.89->110999; cap=99999; excess=11000"
+      ]
+    },
+    {
+      "id": "O29",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-ocpb-2568-2026",
+      "input": {
+        "landlordUnitsCount": "5",
+        "monthlyRentThb": "1.00",
+        "depositMonths": "2.00",
+        "advanceMonths": "2.00",
+        "leaseTermMonths": "12",
+        "monthlyKwh": "0",
+        "landlordElecRateThb": "7.00",
+        "officialElecRateThb": "4.18"
+      },
+      "expected": {
+        "requestedUpfrontThb": 400,
+        "maxUpfrontThb": 300,
+        "excessUpfrontThb": 100,
+        "isUpfrontCompliant": false
+      },
+      "sourceRefs": [
+        "https://www.ocpb.go.th/"
+      ],
+      "derivation": [
+        "Minimal rent THB 1.00, 2m dep + 2m adv -> cap 3.00, excess 1.00 — 1.00*4=4.00 vs cap 3.00 -> excess 1.00"
+      ]
+    },
+    {
+      "id": "O30",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-ocpb-2568-2026",
+      "input": {
+        "landlordUnitsCount": "5",
+        "monthlyRentThb": "1000000.00",
+        "depositMonths": "2.00",
+        "advanceMonths": "1.00",
+        "leaseTermMonths": "12",
+        "monthlyKwh": "0",
+        "landlordElecRateThb": "7.00",
+        "officialElecRateThb": "4.18"
+      },
+      "expected": {
+        "requestedUpfrontThb": 300000000,
+        "maxUpfrontThb": 300000000,
+        "excessUpfrontThb": 0,
+        "isFullyCompliant": true
+      },
+      "sourceRefs": [
+        "https://www.ocpb.go.th/"
+      ],
+      "derivation": [
+        "Max rent THB 1,000,000.00, 2m dep + 1m adv -> cap 3,000,000.00 — 1M * 3 = 3,000,000.00 THB exact"
+      ]
+    },
+    {
+      "id": "O31",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-ocpb-2568-2026",
+      "input": {
+        "landlordUnitsCount": "5",
+        "monthlyRentThb": "10000.00",
+        "depositMonths": "12.00",
+        "advanceMonths": "12.00",
+        "leaseTermMonths": "12",
+        "monthlyKwh": "0",
+        "landlordElecRateThb": "7.00",
+        "officialElecRateThb": "4.18"
+      },
+      "expected": {
+        "totalUpfrontMonthsX100": 2400,
+        "excessMonthsX100": 2100,
+        "requestedUpfrontThb": 24000000,
+        "maxUpfrontThb": 3000000,
+        "excessUpfrontThb": 21000000
+      },
+      "sourceRefs": [
+        "https://www.ocpb.go.th/"
+      ],
+      "derivation": [
+        "Max deposit 12m + max advance 12m = 24m on THB 10k -> excess 21m (210k) — 24m=240k vs 3m=30k -> excess 210k"
+      ]
+    },
+    {
+      "id": "O32",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-06-01",
+      "ruleVersion": "th-ocpb-2568-2026",
+      "input": {
+        "landlordUnitsCount": "10000",
+        "monthlyRentThb": "15000.00",
+        "depositMonths": "2.00",
+        "advanceMonths": "1.00",
+        "leaseTermMonths": "12",
+        "monthlyKwh": "10000",
+        "landlordElecRateThb": "50.00",
+        "officialElecRateThb": "4.00"
+      },
+      "expected": {
+        "isOcpbCovered": true,
+        "landlordElecBillThb": 50000000,
+        "officialElecBillThb": 4000000,
+        "monthlyElecMarkupThb": 46000000,
+        "annualElecMarkupThb": 552000000
+      },
+      "sourceRefs": [
+        "https://www.ocpb.go.th/"
+      ],
+      "derivation": [
+        "Max landlord units 10,000 and max kWh 10,000 @ 50.00 vs 4.00 — 10,000*(50-4)=460,000/mo, 5,520,000/yr"
+      ]
+    },
+    {
+      "id": "O33",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2025-09-04",
+      "ruleVersion": "th-ocpb-2568-2026",
+      "input": {
+        "landlordUnitsCount": "3",
+        "monthlyRentThb": "15000.00",
+        "depositMonths": "2.00",
+        "advanceMonths": "1.00",
+        "leaseTermMonths": "12",
+        "monthlyKwh": "0",
+        "landlordElecRateThb": "7.00",
+        "officialElecRateThb": "4.18"
+      },
+      "expected": {
+        "isOcpbCovered": true,
+        "maxUpfrontThb": 4500000,
+        "excessUpfrontThb": 0,
+        "isFullyCompliant": true
+      },
+      "sourceRefs": [
+        "https://www.ocpb.go.th/"
+      ],
+      "derivation": [
+        "Effective start date boundary: 2025-09-04 (B.E. 2568 effective date) — First day of B.E. 2568 window 2025-09-04"
+      ]
+    },
+    {
+      "id": "O34",
+      "kind": "statutory-scenario",
+      "origin": "independent-hand-calculation",
+      "evaluationDate": "2026-12-31",
+      "ruleVersion": "th-ocpb-2568-2026",
+      "input": {
+        "landlordUnitsCount": "3",
+        "monthlyRentThb": "15000.00",
+        "depositMonths": "2.00",
+        "advanceMonths": "1.00",
+        "leaseTermMonths": "18",
+        "monthlyKwh": "0",
+        "landlordElecRateThb": "7.00",
+        "officialElecRateThb": "4.18"
+      },
+      "expected": {
+        "isOcpbCovered": true,
+        "minStayMonthsX100": 900,
+        "earlyExitNoticeDays": 30,
+        "isFullyCompliant": true
+      },
+      "sourceRefs": [
+        "https://www.ocpb.go.th/"
+      ],
+      "derivation": [
+        "Effective end date boundary: 2026-12-31 (last day of 2026 window) — Last day of 2026 window 2026-12-31; 18m*50%=9.00m"
+      ]
+    }
+  ]
+}

@@ -1,22 +1,29 @@
 {
-  "name": "TH Rental Law & Utility",
+  "name": "TH Rental Law & Utility (Thailand)",
   "short_name": "TH Rental Law",
-  "lang": "en",
-  "start_url": "./",
+  "description": "Verify 2026 Thailand OCPB B.E. 2568 residential rental rules offline: 3+ units business threshold, 3-month combined deposit + advance rent cap, 50% lease-term early termination + 30-day notice, 7/14-day deposit refund, and electricity markup check.",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f3ec",
-  "theme_color": "#f5f3ec",
+  "background_color": "#f7f7f4",
+  "theme_color": "#0f766e",
   "icons": [
+    {
+      "src": "./icons/app-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
     {
       "src": "./icons/app-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
       "src": "./icons/app-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

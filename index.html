@@ -1,22 +1,26 @@
 <!doctype html>
-<html lang="en" data-region="TH">
+<html lang="th" data-region="TH">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="TH Rental Law &amp; Utility — verify Thailand OCPB residential deposit &amp; advance rent caps, detect MEA/PEA electricity markups, and track move-out rights offline.">
+  <meta name="theme-color" content="#0f766e">
+  <meta name="description" content="Verify 2026 Thailand OCPB B.E. 2568 residential rental rules offline: 3+ units business threshold, 3-month combined deposit + advance rent cap, 50% lease-term early termination + 30-day notice, 7/14-day deposit refund, and electricity markup check.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="TH Rental Law &amp; Utility">
-  <meta property="og:description" content="Thailand OCPB rental deposit cap, MEA/PEA electricity markup detector, and move-out checklist offline.">
-  <title>TH Rental Law &amp; Utility</title>
+  <meta property="og:title" content="TH Rental Law &amp; Utility (Thailand)">
+  <meta property="og:description" content="Offline 2026 Thailand OCPB B.E. 2568 rental calculator: 3+ units rule, 3-month deposit + advance cap, 50% early exit + 30-day notice, and electricity markup check.">
+  <title>เช็กค่าเช่าและค่าไฟ สคบ. (2568 / 2026)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -25,258 +29,204 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
+  <a class="skip-link" href="#main" data-text="skipToMain">ข้ามไปยังเครื่องคำนวณ</a>
+  <main id="main">
     <header class="topbar">
       <div class="brand">
         <div class="title-row">
-          <strong id="appTitle" data-text="appTitle">TH Rental Law &amp; Utility</strong>
-          <span class="region-badge" data-region="TH" data-text="regionBadge">Thailand · TH</span>
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M6 18V9.5L12 5l6 4.5V18M9.5 18v-5h5v5" fill="none"></path>
+          </svg>
+          <strong data-text="appName">เช็กค่าเช่าและค่าไฟ สคบ. 2568</strong>
         </div>
-        <span class="ver-wrap" dir="ltr">
-          <small id="version"></small>
-          <small class="beta-tag">· Beta</small>
-          <small class="byline">by TaiOne</small>
-        </span>
+        <span class="sub" data-text="appSub">3 หน่วยขึ้นไป · เพดาน 3 เดือน · ออกก่อนครบสัญญา 50% + แจ้ง 30 วัน · ค่าไฟตามจริง</span>
       </div>
       <div class="top-actions">
-        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+        <label class="sr-only" for="langSelect" data-text="langLabel">ภาษา</label>
+        <select id="langSelect" class="lang-select" aria-label="Language">
+          <option value="th" selected>ไทย</option>
+          <option value="en">EN</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="th-rental-law-offline.html" data-text="offlineSave" data-title="offlineTitle">เวอร์ชันออฟไลน์</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">เกี่ยวกับ</button>
       </div>
     </header>
-    <p id="lawWarning" role="status" hidden></p>
 
-    <section class="card hero-card" aria-live="polite">
-      <div class="hero-head">
-        <span class="label" data-text="heroTitle">Lease &amp; Utility Verdict</span>
-        <span id="statusPill" class="status-pill" data-status="ok">OCPB Compliant</span>
-      </div>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">ประกาศ สคบ. พ.ศ. 2568 (บังคับใช้ 2026 · 3 หน่วยขึ้นไป · เงินประกัน+ล่วงหน้า ≤ 3 เดือน · ออกก่อนได้หลังอยู่ครบ 50% + แจ้ง 30 วัน)</span>
+    </div>
 
-      <div class="hero-grid">
-        <div class="hero-cell">
-          <span class="muted" data-text="heroCapLabel">Upfront Deposit + Advance</span>
-          <output id="heroCapValue" class="hero-num" dir="ltr">3 mo</output>
-          <small id="heroCapSub" class="muted num"></small>
-        </div>
-        <div class="hero-cell">
-          <span class="muted" data-text="heroElecLabel">Monthly Electricity Markup</span>
-          <output id="heroElecValue" class="hero-num" dir="ltr">+฿0</output>
-          <small id="heroElecSub" class="muted num"></small>
-        </div>
-      </div>
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
 
-      <div id="refundBanner" class="hero-foot num"></div>
+    <section class="mobile-summary-strip" aria-label="OCPB Rental Compliance Summary">
+      <div class="ms-item"><span data-text="msUpfront">แรกเข้า (฿)</span><strong id="msUpfrontVal">45,000.00</strong></div>
+      <div class="ms-item"><span data-text="msExcess">เกินเพดาน (฿)</span><strong id="msExcessVal">0.00</strong></div>
+      <div class="ms-item"><span data-text="msEarlyExit">อยู่ขั้นต่ำ</span><strong id="msEarlyExitVal">6.0m / 30d</strong></div>
     </section>
 
-    <section class="card controls-card">
-      <div class="sec-head">
-        <h2 class="sec-title" data-text="sectionDeposit">1. OCPB Deposit &amp; Advance Cap</h2>
-        <span id="depositPill" class="mini-pill" data-status="ok"></span>
-      </div>
-
-      <div class="field">
-        <span class="label" data-text="unitsLabel">Landlord residential units</span>
-        <div class="units-grid" role="group">
-          <button type="button" class="seg-btn" data-units="1-2">
-            <strong data-text="units12">1–2 units</strong>
-            <small data-text="units12Sub">Private / Exempt</small>
-          </button>
-          <button type="button" class="seg-btn" data-units="3-4">
-            <strong data-text="units34">3–4 units</strong>
-            <small data-text="units34Sub">OCPB B.E. 2568+</small>
-          </button>
-          <button type="button" class="seg-btn" data-units="5+">
-            <strong data-text="units5p">5+ units</strong>
-            <small data-text="units5pSub">All OCPB rules</small>
-          </button>
-        </div>
-      </div>
-
-      <div class="num-grid">
-        <div class="field">
-          <label for="rent" class="label" data-text="rentLabel">Monthly rent (THB)</label>
-          <div class="stepper">
-            <button id="rentDown" type="button" aria-label="-1000">−1k</button>
-            <input size="1" id="rent" type="number" inputmode="numeric" min="1000" max="500000" step="500" value="12000">
-            <button id="rentUp" type="button" aria-label="+1000">+1k</button>
-          </div>
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">ข้อมูลสัญญาเช่าและค่าไฟ (สคบ. 2568)</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">รีเซ็ต</button>
         </div>
 
-        <div class="cap-pair">
+        <div class="preset-row" role="group" aria-label="Quick scenarios">
+          <button type="button" class="chip" data-preset="std5u" data-text="presetStd5u">5 หน่วย · ตามเกณฑ์</button>
+          <button type="button" class="chip" data-preset="edge3u" data-text="presetEdge3u">3 หน่วย · ค่าไฟแพง</button>
+          <button type="button" class="chip" data-preset="overCap" data-text="presetOverCap">เก็บเกิน 4 เดือน</button>
+          <button type="button" class="chip" data-preset="exempt2u" data-text="presetExempt2u">2 หน่วย · ยกเว้น</button>
+        </div>
+
+        <div class="fields-grid">
           <div class="field">
-            <label for="depositMo" class="label" data-text="depositLabel">Security deposit (months)</label>
-            <div class="stepper">
-              <button id="depDown" type="button" aria-label="-0.5">−</button>
-              <input size="1" id="depositMo" type="number" inputmode="decimal" min="0" max="12" step="0.01" value="2">
-              <button id="depUp" type="button" aria-label="+0.5">+</button>
-            </div>
+            <label for="landlordUnitsCount" data-text="lblUnits">จำนวนห้องเช่าของผู้ให้เช่า (หน่วย)</label>
+            <input id="landlordUnitsCount" name="landlordUnitsCount" type="text" inputmode="numeric" autocomplete="off" value="5">
+            <small class="hint" data-text="hintUnits">จำนวนเต็ม 1–10,000 หน่วย (ตั้งแต่ 3 หน่วยขึ้นไปอยู่ใต้ประกาศ สคบ. 2568)</small>
           </div>
           <div class="field">
-            <label for="advanceMo" class="label" data-text="advanceLabel">Advance rent (months)</label>
-            <div class="stepper">
-              <button id="advDown" type="button" aria-label="-0.5">−</button>
-              <input size="1" id="advanceMo" type="number" inputmode="decimal" min="0" max="12" step="0.01" value="1">
-              <button id="advUp" type="button" aria-label="+0.5">+</button>
-            </div>
+            <label for="monthlyRentThb" data-text="lblRent">ค่าเช่ารายเดือน (บาท / THB)</label>
+            <input id="monthlyRentThb" name="monthlyRentThb" type="text" inputmode="decimal" autocomplete="off" value="15000.00">
+            <small class="hint" data-text="hintRent">1.00–1,000,000.00 บาท ไม่ใส่ลูกน้ำ ทศนิยมไม่เกิน 2 ตำแหน่ง</small>
+          </div>
+          <div class="field">
+            <label for="depositMonths" data-text="lblDeposit">เงินประกัน (เดือน)</label>
+            <input id="depositMonths" name="depositMonths" type="text" inputmode="decimal" autocomplete="off" value="2.00">
+            <small class="hint" data-text="hintDeposit">0.00–12.00 เดือน รวมกับค่าเช่าล่วงหน้าต้องไม่เกิน 3.00 เดือน</small>
+          </div>
+          <div class="field">
+            <label for="advanceMonths" data-text="lblAdvance">ค่าเช่าล่วงหน้า (เดือน)</label>
+            <input id="advanceMonths" name="advanceMonths" type="text" inputmode="decimal" autocomplete="off" value="1.00">
+            <small class="hint" data-text="hintAdvance">0.00–12.00 เดือน รวมกับเงินประกันต้องไม่เกิน 3.00 เดือน</small>
+          </div>
+          <div class="field">
+            <label for="leaseTermMonths" data-text="lblLeaseTerm">ระยะเวลาสัญญาเช่า (เดือน)</label>
+            <input id="leaseTermMonths" name="leaseTermMonths" type="text" inputmode="numeric" autocomplete="off" value="12">
+            <small class="hint" data-text="hintLeaseTerm">1–120 เดือน ใช้คำนวณเกณฑ์อยู่ครบ 50% เพื่อบอกเลิกสัญญาก่อนกำหนด</small>
+          </div>
+          <div class="field">
+            <label for="monthlyKwh" data-text="lblKwh">การใช้ไฟต่อเดือน (หน่วย / kWh)</label>
+            <input id="monthlyKwh" name="monthlyKwh" type="text" inputmode="numeric" autocomplete="off" value="250">
+            <small class="hint" data-text="hintKwh">0–10,000 หน่วย (ใส่ 0 หากไม่ต้องการตรวจส่วนต่างค่าไฟ)</small>
+          </div>
+          <div class="field">
+            <label for="landlordElecRateThb" data-text="lblLandlordRate">ค่าไฟที่ผู้ให้เช่าเรียกเก็บ (฿/หน่วย)</label>
+            <input id="landlordElecRateThb" name="landlordElecRateThb" type="text" inputmode="decimal" autocomplete="off" value="7.00">
+            <small class="hint" data-text="hintLandlordRate">0.00–50.00 บาท/หน่วย ห้ามเก็บเกินอัตรา กฟน./กฟภ.</small>
+          </div>
+          <div class="field">
+            <label for="officialElecRateThb" data-text="lblOfficialRate">อัตราค่าไฟทางการ กฟน./กฟภ. (฿/หน่วย)</label>
+            <input id="officialElecRateThb" name="officialElecRateThb" type="text" inputmode="decimal" autocomplete="off" value="4.18">
+            <small class="hint" data-text="hintOfficialRate">0.00–50.00 บาท/หน่วย (ค่าอ้างอิงเฉลี่ยปี 2026 ประมาณ 4.18 ฿/หน่วย)</small>
           </div>
         </div>
-      </div>
-    </section>
 
-    <section class="card utility-card">
-      <div class="sec-head">
-        <h2 class="sec-title" data-text="sectionUtility">2. MEA / PEA Electricity Markup Detector</h2>
-      </div>
-
-      <div class="num-grid">
-        <div class="field">
-          <label for="kwh" class="label" data-text="kwhLabel">Monthly usage (kWh / units)</label>
-          <div class="stepper">
-            <button id="kwhDown" type="button" aria-label="-50">−50</button>
-            <input size="1" id="kwh" type="number" inputmode="numeric" min="0" max="5000" step="1" value="250">
-            <button id="kwhUp" type="button" aria-label="+50">+50</button>
-          </div>
-          <input size="1" id="kwhRange" type="range" min="0" max="1000" step="10" value="250" aria-label="Monthly usage slider">
-        </div>
-
-        <div class="field">
-          <label for="landlordRate" class="label" data-text="rateLabel">Landlord rate (฿ / unit)</label>
-          <div class="stepper">
-            <button id="rateDown" type="button" aria-label="-0.5">−0.5</button>
-            <input size="1" id="landlordRate" type="number" inputmode="decimal" min="1" max="30" step="0.01" value="7">
-            <button id="rateUp" type="button" aria-label="+0.5">+0.5</button>
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">บันทึกค่าไว้ในเบราว์เซอร์นี้</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">ล้างข้อมูลที่บันทึก</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">ยืนยันการล้าง?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">ยกเลิก</button>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div class="compare-bars" aria-hidden="true">
-        <div class="bar-row">
-          <div class="bar-meta">
-            <span data-text="barOfficial">Official MEA/PEA (incl. Ft &amp; 7% VAT)</span>
-            <strong id="barOfficialAmt" class="num" dir="ltr">฿0</strong>
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">ผลการตรวจสอบตามประกาศ สคบ. 2568</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">คัดลอก</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">ส่งออก CSV</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">แชร์</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">พิมพ์ A4</button>
           </div>
-          <div class="bar-track"><div id="barOfficialFill" class="bar-fill fill-official"></div></div>
         </div>
-        <div class="bar-row">
-          <div class="bar-meta">
-            <span data-text="barLandlord">Landlord Billed</span>
-            <strong id="barLandlordAmt" class="num" dir="ltr">฿0</strong>
+
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
+
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiUpfront">ยอดเรียกเก็บแรกเข้ารวม</span>
+            <strong id="kpiUpfrontVal" class="kpi-value">฿45,000.00</strong>
           </div>
-          <div class="bar-track"><div id="barLandlordFill" class="bar-fill fill-landlord"></div></div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiExcess">ยอดเรียกเก็บเกินเพดาน 3 เดือน</span>
+            <strong id="kpiExcessVal" class="kpi-value">฿0.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiEarlyExit">เกณฑ์บอกเลิกก่อนกำหนด (50%)</span>
+            <strong id="kpiEarlyExitVal" class="kpi-value">6.00 เดือน + 30 วัน</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiElecMarkup">ส่วนต่างค่าไฟเกินจริง / เดือน</span>
+            <strong id="kpiElecMarkupVal" class="kpi-value">฿705.00</strong>
+          </div>
         </div>
-      </div>
 
-      <div class="breakdown-grid">
-        <div class="bd-cell">
-          <span data-text="bdOfficial">Official bill</span>
-          <strong id="bdOfficial" class="num accent-text" dir="ltr">฿0</strong>
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">รายละเอียดสิทธิ์ผู้เช่า เพดานเงินประกัน และค่าไฟ</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowCoverage">สถานะความคุ้มครอง สคบ. 2568 (≥ 3 หน่วย)</dt><dd id="rowCoverageVal">—</dd></div>
+            <div><dt data-text="rowDepositAmt">เงินประกันที่เรียกเก็บ</dt><dd id="rowDepositAmtVal">—</dd></div>
+            <div><dt data-text="rowAdvanceAmt">ค่าเช่าล่วงหน้าที่เรียกเก็บ</dt><dd id="rowAdvanceAmtVal">—</dd></div>
+            <div><dt data-text="rowRequestedTotal">รวมเงินแรกเข้าที่เรียกเก็บ</dt><dd id="rowRequestedTotalVal">—</dd></div>
+            <div><dt data-text="rowCapTotal">เพดานสูงสุดตามกฎหมาย (3 เดือน)</dt><dd id="rowCapTotalVal">—</dd></div>
+            <div><dt data-text="rowExcessTotal">ส่วนที่เรียกเก็บเกินเพดาน</dt><dd id="rowExcessTotalVal">—</dd></div>
+            <div><dt data-text="rowEarlyExitStay">ระยะเวลาอยู่ขั้นต่ำเพื่อบอกเลิกก่อนกำหนด (50%)</dt><dd id="rowEarlyExitStayVal">—</dd></div>
+            <div><dt data-text="rowEarlyExitNotice">ระยะเวลาแจ้งเป็นหนังสือล่วงหน้า</dt><dd id="rowEarlyExitNoticeVal">—</dd></div>
+            <div><dt data-text="rowRefundDays">กำหนดคืนเงินประกัน (ไม่มีความเสียหาย / มีการตรวจ)</dt><dd id="rowRefundDaysVal">—</dd></div>
+            <div><dt data-text="rowLandlordElec">ค่าไฟที่ผู้ให้เช่าเรียกเก็บ / เดือน</dt><dd id="rowLandlordElecVal">—</dd></div>
+            <div><dt data-text="rowOfficialElec">ค่าไฟอัตราทางการ กฟน./กฟภ. / เดือน</dt><dd id="rowOfficialElecVal">—</dd></div>
+            <div><dt data-text="rowMonthlyMarkup">ส่วนต่างค่าไฟเกินจริง / เดือน</dt><dd id="rowMonthlyMarkupVal">—</dd></div>
+            <div><dt data-text="rowAnnualMarkup">ส่วนต่างค่าไฟเกินจริงสะสม / ปี</dt><dd id="rowAnnualMarkupVal">—</dd></div>
+          </dl>
         </div>
-        <div class="bd-cell">
-          <span data-text="bdLandlord">Landlord bill</span>
-          <strong id="bdLandlord" class="num" dir="ltr">฿0</strong>
+
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">คลิปบอร์ดถูกบล็อก — กรุณาเลือกและคัดลอกข้อความด้านล่าง:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">ปิด</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
         </div>
-        <div class="bd-cell">
-          <span data-text="bdEffective">Official avg / unit</span>
-          <strong id="bdEffective" class="num" dir="ltr">฿0.00</strong>
-        </div>
-        <div class="bd-cell">
-          <span data-text="bdMarkup">Overcharge / mo</span>
-          <strong id="bdMarkup" class="num" dir="ltr">฿0</strong>
-        </div>
-      </div>
+      </section>
+    </div>
 
-      <p id="elecVerdict" class="verdict-note"></p>
-    </section>
-
-    <section class="card checklist-card">
-      <div class="sec-head">
-        <h2 class="sec-title" data-text="sectionChecklist">3. Move-Out &amp; Deposit Protection Checklist</h2>
-        <span id="chkProgress" class="mini-pill num" dir="ltr">0 / 6</span>
-      </div>
-
-      <div id="checklist" class="check-list"></div>
-
-      <div class="action-row">
-        <button id="copySummary" type="button" class="btn-secondary">
-          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <span data-text="copySummary">Copy summary</span>
-        </button>
-        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
-      </div>
-      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
-      <small class="law-source"></small>
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">ฐานกฎหมาย (พ.ศ. 2568 / 2026) และขอบเขตการใช้งาน</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://www.ocpb.go.th/" target="_blank" rel="noopener noreferrer">Office of the Consumer Protection Board (OCPB Thailand) — Notification on Controlled Residential Lease Business B.E. 2568 (3+ Units, 3-Month Cap, 50% Early Exit, Utility Rate Cap)</a></li>
+        <li><a href="https://ratchakitcha.soc.go.th/" target="_blank" rel="noopener noreferrer">Royal Thai Government Gazette (Ratchakitcha) — Consumer Protection Act B.E. 2522 Contract-Controlled Residential Leasing Rules</a></li>
+      </ul>
     </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help &amp; Thai Rules</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-    <select id="language" aria-label="Language"></select>
-    <button id="share" type="button" data-text="share">Share</button>
-
-    <section class="help-section">
-      <h3 data-text="ocpbBasisHeading">OCPB Contract Rule Basis</h3>
-      <div class="rule-list" role="group">
-        <button type="button" class="rule-btn" data-ocpb-regime="2568" data-text="ocpb2568"></button>
-        <button type="button" class="rule-btn" data-ocpb-regime="2562" data-text="ocpb2562"></button>
-      </div>
-      <p data-text="ocpbBasisNote"></p>
-    </section>
-
-    <section class="help-section">
-      <h3 data-text="elecBasisHeading">MEA / PEA Meter &amp; ERC Ft Period</h3>
-      <div class="rule-list" role="group">
-        <button type="button" class="rule-btn" data-tariff="1.2" data-text="tariff12"></button>
-        <button type="button" class="rule-btn" data-tariff="1.1" data-text="tariff11"></button>
-      </div>
-      <div class="rule-list" role="group">
-        <button type="button" class="rule-btn" data-ft="2026-p1" data-text="ft2026p1"></button>
-        <button type="button" class="rule-btn" data-ft="2026-p2" data-text="ft2026p2"></button>
-        <button type="button" class="rule-btn" data-ft="2025" data-text="ft2025"></button>
-      </div>
-      <p data-text="elecBasisNote"></p>
-    </section>
-
-    <section class="help-section">
-      <h3 data-text="regionHeading">Applicable Country &amp; Disclaimer</h3>
-      <p data-text="regionNotice"></p>
-      <small class="law-source"></small>
-    </section>
-
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">เกี่ยวกับ</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">ปิด</button>
+    </div>
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>th-ocpb-2568-2026</code> · <span id="activeVersion">v002</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="th-rental-law.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">ตรวจสอบอัปเดตออนไลน์อัตโนมัติ</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">ตรวจสอบอัปเดต</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-    <footer>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=th-rental-law&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
-  </div>
 </body>
 </html>

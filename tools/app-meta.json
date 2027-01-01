@@ -1,0 +1,80 @@
+{
+  "slug": "th-rental-law",
+  "region": "TH",
+  "modelFamily": "M11",
+  "defaultLang": "th",
+  "themeColor": "#0f766e",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "TH Rental Law & Utility (Thailand)",
+  "displayNameZh": "泰國租屋押金與水電費率檢核",
+  "shortName": "TH Rental Law",
+  "descriptionEn": "Verify 2026 Thailand OCPB B.E. 2568 residential rental rules offline: 3+ units business threshold, 3-month combined deposit + advance rent cap, 50% lease-term early termination + 30-day notice, 7/14-day deposit refund, and electricity markup check.",
+  "langs": ["th", "en", "zh-TW"],
+  "presets": {
+    "std5u": {
+      "landlordUnitsCount": "5",
+      "monthlyRentThb": "15000.00",
+      "depositMonths": "2.00",
+      "advanceMonths": "1.00",
+      "leaseTermMonths": "12",
+      "monthlyKwh": "250",
+      "landlordElecRateThb": "4.18",
+      "officialElecRateThb": "4.18"
+    },
+    "edge3u": {
+      "landlordUnitsCount": "3",
+      "monthlyRentThb": "10000.00",
+      "depositMonths": "2.00",
+      "advanceMonths": "1.00",
+      "leaseTermMonths": "12",
+      "monthlyKwh": "200",
+      "landlordElecRateThb": "7.00",
+      "officialElecRateThb": "4.18"
+    },
+    "overCap": {
+      "landlordUnitsCount": "5",
+      "monthlyRentThb": "20000.00",
+      "depositMonths": "2.00",
+      "advanceMonths": "2.00",
+      "leaseTermMonths": "12",
+      "monthlyKwh": "300",
+      "landlordElecRateThb": "8.00",
+      "officialElecRateThb": "4.18"
+    },
+    "exempt2u": {
+      "landlordUnitsCount": "2",
+      "monthlyRentThb": "15000.00",
+      "depositMonths": "2.00",
+      "advanceMonths": "1.00",
+      "leaseTermMonths": "6",
+      "monthlyKwh": "250",
+      "landlordElecRateThb": "7.00",
+      "officialElecRateThb": "4.18"
+    }
+  },
+  "directoryNames": {
+    "en": "TH Rental Law & Utility (Thailand)",
+    "zh-TW": "泰國租屋押金與水電費率檢核",
+    "zh-CN": "泰国租房押金与水电费率核查",
+    "ja": "タイ賃貸敷金・電気料金チェッカー",
+    "ko": "태국 임대 보증금·전기요금 검사기",
+    "es": "Ley de Alquiler y Luz (Tailandia)",
+    "pt": "Lei de Aluguel e Energia (Tailândia)",
+    "fr": "Loyer et Électricité (Thaïlande)",
+    "de": "Mietrecht & Strom-Check (Thailand)",
+    "it": "Affitto e Tariffe Luce (Thailandia)",
+    "ru": "Аренда и тарифы на свет (Таиланд)",
+    "tr": "Kira ve Elektrik Kontrolü (Tayland)",
+    "ar": "فحص إيجار وكهرباء (تايلاند)",
+    "hi": "थाईलैंड किराया और बिजली दर जांच",
+    "bn": "থাইল্যান্ড ভাড়া ও বিদ্যুৎ হার যাচাই",
+    "id": "Cek Sewa & Listrik (Thailand)",
+    "vi": "Kiểm tra Thuê nhà & Tiền điện (Thái Lan)",
+    "th": "เช็กค่าเช่าและค่าไฟ สคบ. (ไทย)"
+  },
+  "lawScopeZh": "泰國消費者保護委員會（OCPB B.E. 2568／2026）住宅租賃定型契約規範（3 戶以上適用門檻、押金＋預付租金合計 3 個月上限、租期過半 50%＋30 日提前解約權、7/14 日押金退還與電費不得加價）之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "泰國 OCPB B.E. 2568 租屋押金上限、租期 50% 提前解約與電費加價 2026 即時試算、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（首期實付、超收金額、提前解約門檻）與完整明細",
+  "phoneReasonZh": "行動裝置快速核對 2026 泰國 OCPB 押金上限、租期過半提前解約月數與電費加價",
+  "desktopReasonZh": "桌面瀏覽器核對 2026 OCPB B.E. 2568 官方條文、試算明細與 A4 列印存檔"
+}

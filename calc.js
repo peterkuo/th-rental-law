@@ -1,248 +1,171 @@
-'use strict';
+/* Auto-generated single-engine calc.js by webapp-kit/tools/compile-calc.mjs (v1.2).
+ * Source of truth: tools/calculator-kit/descriptor.json -> calc-descriptor.js + calc-kit.js.
+ */
+(function (root, factory) {
+  const api = factory(root);
+  if (typeof module === 'object' && module.exports) {
+    module.exports = api;
+  }
+  root.thRentalLawCalc = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, (root) => {
+  'use strict';
 
-// Annual review is a maintenance checkpoint, not a statutory sunset.
-const LAW_META = Object.freeze({
-  region: 'TH',
-  taxYear: 2026,
-  effectiveFrom: '2025-09-04',
-  reviewDue: '2026-12-31',
-  authority: "OCPB · 2568",
-  officialUrl: 'https://www.ocpb.go.th/news_view_plan.php?nid=17711'
+  const CK = (typeof module === 'object' && module.exports)
+    ? require('./calc-kit.js')
+    : root.CalculatorKit;
+  const DESC = (typeof module === 'object' && module.exports)
+    ? require('./calc-descriptor.js')
+    : root.CalculatorDescriptor;
+
+  if (!CK || !DESC) {
+    throw new Error('th-rental-law: calc-kit.js and calc-descriptor.js must be loaded before calc.js');
+  }
+
+  const engine = CK.createCalculatorEngine(DESC);
+
+  const LAW_META = Object.freeze({
+    ruleSetId: "th-ocpb-2568-2026",
+    region: "TH",
+    taxYear: 2026,
+    effectiveFrom: "2025-09-04",
+    effectiveTo: "2026-12-31",
+    reviewDue: "2027-01-15",
+    authority: "Office of the Consumer Protection Board (OCPB Thailand) · B.E. 2568",
+    officialUrl: "https://www.ocpb.go.th/",
+    currency: "THB",
+    timeZone: "Asia/Bangkok"
+  });
+
+  const STORAGE_KEYS = Object.freeze({
+    stateV2: 'th-rental-law-state-v2',
+    mirrorV2: 'th-rental-law-mirror-v2',
+    optIn: 'th-rental-law-optin-v2',
+    optInGen: 'th-rental-law-optingen-v2',
+    lang: 'th-rental-law-lang-v1'
+  });
+
+  const DEFAULTS = Object.freeze({
+  "landlordUnitsCount": "5",
+  "monthlyRentThb": "15000.00",
+  "depositMonths": "2.00",
+  "advanceMonths": "1.00",
+  "leaseTermMonths": "12",
+  "monthlyKwh": "250",
+  "landlordElecRateThb": "7.00",
+  "officialElecRateThb": "4.18"
 });
 
-// Anchor the native step grid at the entered value, including off-grid amounts.
-function sliderBounds(value) {
-  const step = 10;
-  const min = Number((value % step).toFixed(8));
-  const max = Math.min(5000, Math.max(1000, Math.ceil(value / 1000) * 1000));
-  return { min, max };
-}
+  const PRESETS = Object.freeze({
+  "std5u": {
+    "landlordUnitsCount": "5",
+    "monthlyRentThb": "15000.00",
+    "depositMonths": "2.00",
+    "advanceMonths": "1.00",
+    "leaseTermMonths": "12",
+    "monthlyKwh": "250",
+    "landlordElecRateThb": "4.18",
+    "officialElecRateThb": "4.18"
+  },
+  "edge3u": {
+    "landlordUnitsCount": "3",
+    "monthlyRentThb": "10000.00",
+    "depositMonths": "2.00",
+    "advanceMonths": "1.00",
+    "leaseTermMonths": "12",
+    "monthlyKwh": "200",
+    "landlordElecRateThb": "7.00",
+    "officialElecRateThb": "4.18"
+  },
+  "overCap": {
+    "landlordUnitsCount": "5",
+    "monthlyRentThb": "20000.00",
+    "depositMonths": "2.00",
+    "advanceMonths": "2.00",
+    "leaseTermMonths": "12",
+    "monthlyKwh": "300",
+    "landlordElecRateThb": "8.00",
+    "officialElecRateThb": "4.18"
+  },
+  "exempt2u": {
+    "landlordUnitsCount": "2",
+    "monthlyRentThb": "15000.00",
+    "depositMonths": "2.00",
+    "advanceMonths": "1.00",
+    "leaseTermMonths": "6",
+    "monthlyKwh": "250",
+    "landlordElecRateThb": "7.00",
+    "officialElecRateThb": "4.18"
+  }
+});
 
-function needsLawReview(now = new Date()) {
-  // Both jurisdictions use UTC+7, including at the year boundary.
-  return new Date(now.getTime() + 7 * 3600000).toISOString().slice(0, 10) > LAW_META.reviewDue;
-}
+  const DEFAULT_EVAL_DATE = '2026-06-01';
 
-(function (root) {
-  const OCPB_REGIMES = {
-    '2568': {
-      id: '2568',
-      effective: '2025-09-04',
-      minUnits: 3,
-      maxCombinedMonths: 3,
-      maxDepositMonths: null,
-      maxAdvanceMonths: null,
-      refundDaysClean: 7,
-      refundDaysDamage: 14,
-      earlyExitNoticeDays: 30,
-      invoiceNoticeDays: 3
-    },
-    '2562': {
-      id: '2562',
-      effective: '2019-10-30',
-      minUnits: 5,
-      maxCombinedMonths: 2,
-      maxDepositMonths: 1,
-      maxAdvanceMonths: 1,
-      refundDaysClean: 7,
-      refundDaysDamage: 14,
-      earlyExitNoticeDays: 30,
-      invoiceNoticeDays: 3
-    }
-  };
-
-  const ERC_FT_CYCLES = {
-    '2026-p1': { id: '2026-p1', ft: 0.0972, avgRef: 3.88 },
-    '2026-p2': { id: '2026-p2', ft: 0.1623, avgRef: 3.86 },
-    '2025': { id: '2025', ft: 0.3672, avgRef: 3.98 }
-  };
-
-  const TARIFF_TYPES = {
-    '1.2': {
-      id: '1.2',
-      serviceFee: 24.62,
-      tiers: [
-        [150, 3.2484],
-        [250, 4.2218],
-        [Infinity, 4.4217]
-      ]
-    },
-    '1.1': {
-      id: '1.1',
-      serviceFee: 8.19,
-      tiers: [
-        [15, 2.3488],
-        [10, 2.9882],
-        [10, 3.2405],
-        [65, 3.6237],
-        [50, 3.7171],
-        [250, 4.2218],
-        [Infinity, 4.4217]
-      ]
-    }
-  };
-
-  const VAT_RATE = 0.07;
-
-  const CHECKLIST_ITEMS = [
-    'notice30',
-    'walkthroughMedia',
-    'meterPhoto',
-    'handoverReceipt',
-    'itemizedDeduction',
-    'refundDeadline'
-  ];
-
-  function clampNum(value, min, max, fallback) {
-    const n = Number(value);
-    if (!Number.isFinite(n)) return fallback;
-    return Math.min(max, Math.max(min, n));
+  function createDefaultRuntimeState() {
+    return { ...DEFAULTS };
   }
 
-  function round2(n) {
-    return Math.round((n + Number.EPSILON) * 100) / 100;
+  function normalizeOutputVal(v) {
+    if (typeof v === 'bigint') {
+      const n = Number(v);
+      return Number.isSafeInteger(n) ? n : v.toString();
+    }
+    return v;
   }
 
-  function isOperatorCovered(landlordUnits, ocpbRegime) {
-    const regime = OCPB_REGIMES[ocpbRegime] || OCPB_REGIMES['2568'];
-    if (landlordUnits === '5+') return true;
-    if (landlordUnits === '3-4') return regime.minUnits <= 3;
-    return false;
-  }
+  function evaluate(input, options) {
+    if (!input || typeof input !== 'object' || Array.isArray(input)) {
+      return { ok: false, reason: 'invalid-input', errorField: null, errors: [] };
+    }
+    const evalDate = (options && Object.prototype.hasOwnProperty.call(options, 'evaluationDate') && options.evaluationDate !== undefined)
+      ? options.evaluationDate
+      : DEFAULT_EVAL_DATE;
 
-  function evaluateDeposit(input = {}) {
-    const regime = OCPB_REGIMES[input.ocpbRegime] || OCPB_REGIMES['2568'];
-    const landlordUnits = ['1-2', '3-4', '5+'].includes(input.landlordUnits) ? input.landlordUnits : '5+';
-    const monthlyRent = clampNum(input.monthlyRent, 0, 1000000, 12000);
-    const depositMonths = clampNum(input.depositMonths, 0, 12, 2);
-    const advanceMonths = clampNum(input.advanceMonths, 0, 12, 1);
-
-    const covered = isOperatorCovered(landlordUnits, regime.id);
-    const totalMonths = round2(depositMonths + advanceMonths);
-    const totalUpfrontThb = round2(totalMonths * monthlyRent);
-
-    let excessMonths = 0;
-    if (covered) {
-      if (regime.id === '2562') {
-        const overDep = Math.max(0, depositMonths - regime.maxDepositMonths);
-        const overAdv = Math.max(0, advanceMonths - regime.maxAdvanceMonths);
-        excessMonths = round2(Math.max(totalMonths - regime.maxCombinedMonths, overDep + overAdv));
-      } else {
-        excessMonths = round2(Math.max(0, totalMonths - regime.maxCombinedMonths));
-      }
+    const res = engine.evaluate(input, { evaluationDate: evalDate });
+    if (!res || !res.actionsAllowed) {
+      const firstErr = Array.isArray(res?.errors) && res.errors.length ? res.errors[0] : null;
+      return {
+        ok: false,
+        reason: res?.reason || firstErr?.code || 'validation-error',
+        errorField: res?.errorField || firstErr?.field || (res?.reason === 'invalid-evaluation-date' ? 'evaluationDate' : null),
+        errors: res?.errors || []
+      };
     }
 
-    const excessThb = round2(excessMonths * monthlyRent);
-    const maxAllowedMonths = covered ? regime.maxCombinedMonths : null;
-    const maxAllowedThb = covered ? round2(regime.maxCombinedMonths * monthlyRent) : null;
-    const status = !covered ? 'exempt' : (excessMonths > 0 ? 'over_cap' : 'compliant');
-
-    return {
-      regime: regime.id,
-      landlordUnits,
-      covered,
-      monthlyRent,
-      depositMonths,
-      advanceMonths,
-      totalMonths,
-      totalUpfrontThb,
-      maxAllowedMonths,
-      maxAllowedThb,
-      excessMonths,
-      excessThb,
-      status,
-      refundDaysClean: regime.refundDaysClean,
-      refundDaysDamage: regime.refundDaysDamage,
-      earlyExitNoticeDays: regime.earlyExitNoticeDays,
-      invoiceNoticeDays: regime.invoiceNoticeDays
+    const out = {
+      ok: true,
+      ruleSetId: res.snapshot.ruleSetId,
+      evaluationDate: res.snapshot.evaluationDate
     };
-  }
-
-  function calcOfficialElectricity(kwhInput, tariffTypeInput = '1.2', ftCycleInput = '2026-p1') {
-    const kwh = clampNum(kwhInput, 0, 100000, 0);
-    const tariff = TARIFF_TYPES[tariffTypeInput] || TARIFF_TYPES['1.2'];
-    const cycle = ERC_FT_CYCLES[ftCycleInput] || ERC_FT_CYCLES['2026-p1'];
-
-    let remaining = kwh;
-    let baseEnergy = 0;
-    for (const [span, rate] of tariff.tiers) {
-      if (remaining <= 0) break;
-      const units = Math.min(remaining, span);
-      baseEnergy += units * rate;
-      remaining -= units;
+    for (const [k, v] of Object.entries(res.snapshot.outputs || {})) {
+      out[k] = normalizeOutputVal(v);
     }
-
-    const serviceFee = tariff.serviceFee;
-    const ftCharge = kwh * cycle.ft;
-    const subtotal = baseEnergy + serviceFee + ftCharge;
-    const vat = subtotal * VAT_RATE;
-    const total = subtotal + vat;
-    const effectiveRate = kwh > 0 ? total / kwh : 0;
-
-    return {
-      kwh,
-      tariffType: tariff.id,
-      ftCycle: cycle.id,
-      ftRate: cycle.ft,
-      baseEnergy: round2(baseEnergy),
-      serviceFee: round2(serviceFee),
-      ftCharge: round2(ftCharge),
-      subtotal: round2(subtotal),
-      vat: round2(vat),
-      total: round2(total),
-      effectiveRate: round2(effectiveRate)
-    };
+    return out;
   }
 
-  function evaluateElectricity(input = {}) {
-    const kwh = clampNum(input.kwh, 0, 100000, 250);
-    const landlordRate = clampNum(input.landlordRate, 0, 100, 7);
-    const tariffType = TARIFF_TYPES[input.tariffType] ? input.tariffType : '1.2';
-    const ftCycle = ERC_FT_CYCLES[input.ftCycle] ? input.ftCycle : '2026-p1';
-    const landlordUnits = ['1-2', '3-4', '5+'].includes(input.landlordUnits) ? input.landlordUnits : '5+';
-    const ocpbRegime = OCPB_REGIMES[input.ocpbRegime] ? input.ocpbRegime : '2568';
-    const covered = isOperatorCovered(landlordUnits, ocpbRegime);
-
-    const official = calcOfficialElectricity(kwh, tariffType, ftCycle);
-    const landlordTotal = round2(kwh * landlordRate);
-    const markupThb = round2(landlordTotal - official.total);
-    const overchargeThb = round2(Math.max(0, markupThb));
-    const annualOverchargeThb = round2(overchargeThb * 12);
-    const markupPct = official.total > 0 ? round2((markupThb / official.total) * 100) : 0;
-    const unitDiff = kwh > 0 ? round2(landlordRate - official.effectiveRate) : 0;
-
-    let status = 'fair';
-    if (kwh <= 0) status = 'no_usage';
-    else if (markupThb > 1) status = covered ? 'illegal_markup' : 'markup_warning';
-
-    return {
-      kwh,
-      landlordRate,
-      covered,
-      official,
-      landlordTotal,
-      markupThb,
-      overchargeThb,
-      annualOverchargeThb,
-      markupPct,
-      unitDiff,
-      status
-    };
+  function evaluateRuntimeWithDrafts(state, drafts, options) {
+    const merged = { ...(state || DEFAULTS), ...(drafts || {}) };
+    return evaluate(merged, options);
   }
 
-  const api = {
-    LAW_META, needsLawReview, sliderBounds,
-    OCPB_REGIMES,
-    ERC_FT_CYCLES,
-    TARIFF_TYPES,
-    VAT_RATE,
-    CHECKLIST_ITEMS,
-    isOperatorCovered,
-    evaluateDeposit,
-    calcOfficialElectricity,
-    evaluateElectricity
-  };
+  function isValidStateV2(raw) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+    for (const k of Object.keys(DEFAULTS)) {
+      if (!Object.prototype.hasOwnProperty.call(raw, k)) return false;
+      if (typeof raw[k] !== 'string' && typeof raw[k] !== 'number') return false;
+    }
+    return evaluate(raw).ok === true;
+  }
 
-  if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  else root.THRentalCalc = api;
-})(typeof globalThis !== 'undefined' ? globalThis : this);
+  return Object.freeze({
+    LAW_META,
+    STORAGE_KEYS,
+    DEFAULTS,
+    PRESETS,
+    DEFAULT_EVAL_DATE,
+    createDefaultRuntimeState,
+    isValidStateV2,
+    compute: evaluate,
+    computeThRentalLaw: evaluate,
+    evaluateRuntimeWithDrafts
+  });
+});

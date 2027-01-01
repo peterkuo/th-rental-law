@@ -1,0 +1,339 @@
+{
+  "amount": {
+    "digits": 2,
+    "decimal": ".",
+    "group": ",",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": null,
+    "grouped": [
+      "15,000.00",
+      null
+    ],
+    "min": "100",
+    "max": "100000000",
+    "extra": [
+      [
+        "10000",
+        1000000
+      ],
+      [
+        "15000.00",
+        1500000
+      ],
+      [
+        "12345.67",
+        1234567
+      ],
+      [
+        "-1.00",
+        null
+      ],
+      [
+        "15000.123",
+        null
+      ]
+    ],
+    "basis": "TH-OCPB-RENT: Strict positive THB monthly rent parser (1.00..1000000.00, 2 decimal places / satang, ungrouped, unsigned)"
+  },
+  "fields": {
+    "landlordUnitsField": {
+      "field": "landlordUnitsCount",
+      "outputId": "isOcpbCovered",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "3",
+        true
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "0",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "10001",
+          null
+        ],
+        [
+          "3.5",
+          null
+        ]
+      ],
+      "basis": "Landlord residential units integer (1..10000)"
+    },
+    "monthlyRentField": {
+      "field": "monthlyRentThb",
+      "outputId": "maxUpfrontThb",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "15000.00",
+        4500000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "0.00",
+          null
+        ],
+        [
+          "-500.00",
+          null
+        ],
+        [
+          "1000000.01",
+          null
+        ],
+        [
+          "15,000.00",
+          null
+        ],
+        [
+          "15000.123",
+          null
+        ]
+      ],
+      "basis": "Monthly rent in THB (1.00..1000000.00, ungrouped, <=2dp)"
+    },
+    "depositMonthsField": {
+      "field": "depositMonths",
+      "outputId": "depositThb",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "2.00",
+        3000000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-0.50",
+          null
+        ],
+        [
+          "12.01",
+          null
+        ],
+        [
+          "2.123",
+          null
+        ]
+      ],
+      "basis": "Security deposit in months (0.00..12.00, <=2dp)"
+    },
+    "advanceMonthsField": {
+      "field": "advanceMonths",
+      "outputId": "advanceRentThb",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "1.00",
+        1500000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "12.01",
+          null
+        ],
+        [
+          "1.123",
+          null
+        ]
+      ],
+      "basis": "Advance rent in months (0.00..12.00, <=2dp)"
+    },
+    "leaseTermField": {
+      "field": "leaseTermMonths",
+      "outputId": "minStayMonthsX100",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "12",
+        600
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "0",
+          null
+        ],
+        [
+          "-6",
+          null
+        ],
+        [
+          "121",
+          null
+        ],
+        [
+          "12.5",
+          null
+        ]
+      ],
+      "basis": "Fixed lease duration integer months (1..120)"
+    },
+    "monthlyKwhField": {
+      "field": "monthlyKwh",
+      "outputId": "landlordElecBillThb",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "250",
+        175000
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-10",
+          null
+        ],
+        [
+          "10001",
+          null
+        ],
+        [
+          "250.5",
+          null
+        ]
+      ],
+      "basis": "Monthly electricity consumption integer kWh (0..10000)"
+    },
+    "landlordElecRateField": {
+      "field": "landlordElecRateThb",
+      "outputId": "monthlyElecMarkupThb",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "7.00",
+        70500
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "50.01",
+          null
+        ],
+        [
+          "7.123",
+          null
+        ]
+      ],
+      "basis": "Landlord electricity rate THB/kWh (0.00..50.00, <=2dp)"
+    },
+    "officialElecRateField": {
+      "field": "officialElecRateThb",
+      "outputId": "officialElecBillThb",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "4.18",
+        104500
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1.00",
+          null
+        ],
+        [
+          "50.01",
+          null
+        ],
+        [
+          "4.185",
+          null
+        ]
+      ],
+      "basis": "Official MEA/PEA electricity rate THB/kWh (0.00..50.00, <=2dp)"
+    }
+  },
+  "boundaries": {
+    "ocpbUnitThreshold": {
+      "field": "landlordUnitsCount",
+      "outputId": "isOcpbCovered",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "2",
+        false
+      ],
+      "at": [
+        "3",
+        true
+      ],
+      "after": [
+        "5",
+        true
+      ],
+      "basis": "OCPB B.E. 2568 lowers controlled-contract threshold to >= 3 residential units"
+    },
+    "depositCapTrigger": {
+      "field": "depositMonths",
+      "outputId": "excessUpfrontThb",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "2.00",
+        0
+      ],
+      "at": [
+        "2.01",
+        15000
+      ],
+      "after": [
+        "3.00",
+        1500000
+      ],
+      "basis": "With 1.00m advance rent, deposit > 2.00m exceeds 3-month combined cap"
+    },
+    "utilityMarkupTrigger": {
+      "field": "landlordElecRateThb",
+      "outputId": "monthlyElecMarkupThb",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "4.18",
+        0
+      ],
+      "at": [
+        "4.19",
+        250
+      ],
+      "after": [
+        "7.00",
+        70500
+      ],
+      "basis": "Any electricity rate above official 4.18 THB/kWh triggers utility markup overcharge"
+    }
+  }
+}
